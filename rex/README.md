@@ -13,6 +13,9 @@ Shift plus that letter.
 | `Ctrl-e J` | Move the current pane down |
 | `Ctrl-e K` | Move the current pane up |
 | `Ctrl-e L` | Move the current pane right |
+| `Ctrl-e n` | Go to the next tab |
+| `Ctrl-e p` | Go to the previous tab |
+| `Ctrl-e 1` through `Ctrl-e 9` | Jump to that tab position in the current session |
 | `Ctrl-e w` | Enter resize mode |
 | `Ctrl-e d` | Open Telescope Git Status in a Review tab |
 | `Ctrl-e e` | Send a literal `Ctrl-e` to the terminal |
@@ -21,12 +24,15 @@ In resize mode, press the arrow keys as many times as needed to move the split
 divider. Each press moves it by 5% of the split. Other keys are ignored until
 you press `Esc` to return to typing.
 
+Tab numbers follow the current order from left to right, starting at 1.
+
 `Ctrl-e m` is not bound.
 
 ## Reviewing changes
 
-From a pane in a Git worktree, press `Ctrl-e d` to open and focus the Review tab.
-It starts read-only Neovim with Telescope Git Status. Use `Ctrl-j` and `Ctrl-k`
+From a pane in a Git worktree, press `Ctrl-e d` to open the Review tab. If it
+opens in the background, use a tab shortcut to switch to it. Review starts
+read-only Neovim with Telescope Git Status. Use `Ctrl-j` and `Ctrl-k`
 to browse changes and `Enter` to open a file. From the file, press `Ctrl-p` in
 Normal mode to resume the last Telescope picker with its search and selection
 intact. Press `Space s` for a fresh Git Status picker. When done, leave the

@@ -12,6 +12,13 @@ rex.bind("ctrl+e>shift+j", "pane.move", { direction = "down" })
 rex.bind("ctrl+e>shift+k", "pane.move", { direction = "up" })
 rex.bind("ctrl+e>shift+l", "pane.move", { direction = "right" })
 
+-- Switch tabs in the current session.
+rex.bind("ctrl+e>n", "client.tab.next")
+rex.bind("ctrl+e>p", "client.tab.previous")
+for index = 1, 9 do
+  rex.bind("ctrl+e>" .. index, "client.tab.goto", { index = index })
+end
+
 -- Ctrl-e w enters resize mode. Repeat the arrows until Escape.
 rex.mode("resize", { exclusive = true })
 rex.bind("ctrl+e>w", "client.mode.enter", { name = "resize" })
