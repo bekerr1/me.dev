@@ -28,6 +28,28 @@ rex.bind("resize/up", "pane.resize", { direction = "up" })
 rex.bind("resize/right", "pane.resize", { direction = "right" })
 rex.bind("resize/escape", "client.mode.exit")
 
+local function terminal_cwd()
+  local terminal = "com.superlogical.terminal"
+  local process, err = rex.block.call(terminal, "process", {})
+  local cwd = process and process.foreground and process.foreground.cwd
+  if cwd and cwd ~= "" then return cwd end
+
+  local reported = rex.block.call(terminal, "pwd", {})
+  local pwd = reported and reported.pwd
+  if pwd then
+    if pwd:sub(1, 1) == "/" then return pwd end
+    local path = pwd:match("^file://[^/]*(/.*)$")
+    if path then
+      return (path:gsub("%%(%x%x)", function(hex) return string.char(tonumber(hex, 16)) end))
+    end
+  end
+
+  for _, ancestor in ipairs(process and process.ancestors or {}) do
+    if ancestor.cwd and ancestor.cwd ~= "" then return ancestor.cwd end
+  end
+  return nil, err or "Could not read the terminal's working directory"
+end
+
 rex.action{
   name = "review_git_changes",
   title = "Review Git Changes",
@@ -35,10 +57,8 @@ rex.action{
     if not ctx.block_id then error("Open review from a terminal pane", 0) end
     if ctx.server then error("Review requires a worktree on this Rex server", 0) end
 
-    local process, process_err = rex.block.call("com.superlogical.terminal", "process", {})
-    if not process then error(process_err, 0) end
-    local cwd = process.foreground and process.foreground.cwd
-    if not cwd or cwd == "" then error("Could not read the terminal's working directory", 0) end
+    local cwd, cwd_err = terminal_cwd()
+    if not cwd then error(cwd_err, 0) end
 
     local git, err = rex.exec(
       { "git", "rev-parse", "--show-toplevel" },
@@ -47,9 +67,10 @@ rex.action{
     if not git then error(err, 0) end
     if not git.ok then error(git.stderr, 0) end
 
+    local in_app = ctx.origin == "key" or ctx.origin == "palette"
     local window, open_err = rex.session.new_window{
       window_label = "Review",
-      focus = true,
+      focus = not in_app,
       layout = rex.layout.block{
         flavor = "com.superlogical.terminal.shell",
         options = {
@@ -67,11 +88,16 @@ rex.action{
     }
     if not window then error(open_err, 0) end
 
-    if ctx.origin == "key" or ctx.origin == "palette" then
-      rex.client.queue("session.select", {
-        session_id = ctx.session_id,
-        window_id = window.window_id,
-      })
+    if in_app then
+      -- Let Rex.app select the tab after it is added to the session.
+      local view, view_err = rex.session.view{}
+      if not view then error(view_err, 0) end
+      for index, tab in ipairs(view.windows) do
+        if tab.window_id == window.window_id then
+          rex.client.queue("client.tab.goto", { index = index })
+          break
+        end
+      end
     end
     return { window_id = window.window_id, block_ids = window.block_ids }
   end,
