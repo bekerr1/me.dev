@@ -13,6 +13,7 @@ return {
   },
   cmd = "Telescope",
   keys = {
+    { "<leader>s", "<cmd>Telescope git_status<cr>", desc = "Git status" },
     { "<leader>ff", "<cmd>Telescope find_files<cr>", desc = "Find files" },
     { "<leader>fg", "<cmd>Telescope live_grep<cr>", desc = "Grep project" },
     { "<leader>fb", "<cmd>Telescope buffers<cr>", desc = "Buffers" },

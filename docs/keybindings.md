@@ -1,5 +1,10 @@
 # Keybindings
 
+## Rex
+
+See the [Rex keybindings](../rex/README.md) for pane navigation, resize mode,
+and the Neovim review workflow.
+
 ## tmux (prefix `C-e`)
 
 `C-e` then the key, unless marked otherwise. `-r` keys repeat without
@@ -122,6 +127,7 @@ Inside a picker: `C-j`/`C-k` move, `Esc` closes.
 
 | Key | Action |
 | --- | --- |
+| `<leader>s` | Open the Telescope Git Status picker |
 | `]c` / `[c` | Next / previous hunk |
 | `gp` | Preview hunk |
 | `gs` | Stage hunk (works on a visual selection too) |

@@ -1,0 +1,51 @@
+# Rex keybindings
+
+Press `Ctrl-e`, release it, then press the next key. Uppercase letters mean
+Shift plus that letter.
+
+| Sequence | Action |
+| --- | --- |
+| `Ctrl-e h` | Focus the pane to the left |
+| `Ctrl-e j` | Focus the pane below |
+| `Ctrl-e k` | Focus the pane above |
+| `Ctrl-e l` | Focus the pane to the right |
+| `Ctrl-e H` | Move the current pane left |
+| `Ctrl-e J` | Move the current pane down |
+| `Ctrl-e K` | Move the current pane up |
+| `Ctrl-e L` | Move the current pane right |
+| `Ctrl-e w` | Enter resize mode |
+| `Ctrl-e d` | Open Telescope Git Status in a Review tab |
+| `Ctrl-e e` | Send a literal `Ctrl-e` to the terminal |
+
+In resize mode, press the arrow keys as many times as needed to move the split
+divider. Each press moves it by 5% of the split. Other keys are ignored until
+you press `Esc` to return to typing.
+
+`Ctrl-e m` is not bound.
+
+## Reviewing changes
+
+From a pane in a Git worktree, press `Ctrl-e d` to open and focus the Review tab.
+It starts read-only Neovim with Telescope Git Status. Use `Ctrl-j` and `Ctrl-k`
+to browse changes and `Enter` to open a file. From the file, press `Ctrl-p` in
+Normal mode to resume the last Telescope picker with its search and selection
+intact. Press `Space s` for a fresh Git Status picker. When done, leave the
+picker with `Esc` and run `:qa` to close the tab.
+
+## Editing and reloading
+
+The source files live in this repository's `rex/` directory. On this machine,
+`~/.config/rex/init.lua` and `~/.config/rex/README.md` are symlinks to these files.
+Edit the repository files, or edit through the symlinks while preserving them.
+Update this reference whenever a binding changes. Add new workflow features
+one at a time so they can be tried before adding more.
+
+Validate and reload after editing:
+
+```sh
+rex config check
+rex config reload
+```
+
+Use `rex -C CLIENT keymap` to inspect the app's effective bindings and diagnostics.
+Find the client with `rex client ls`.
