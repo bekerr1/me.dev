@@ -17,13 +17,13 @@ export ME_AGENTS_FILE="$HOME/.config/me/AGENTS.md"
 # Open the shared agent instructions.
 agents() { nvim "$ME_AGENTS_FILE"; }
 
-# fm -- launch firstmate's first mate in the current repo using the configured
-# harness. Installed by default; absent only after a --minimal install.
+# fm -- launch Firstmate with Codex by default.
+# Set FIRSTMATE_HARNESS to choose a different harness.
 fm() {
   local dir="${FIRSTMATE_HOME:-$HOME/.local/share/firstmate}"
   if [ ! -d "$dir" ]; then
     printf 'firstmate is not installed. Run: me install\n' >&2
     return 1
   fi
-  ( cd "$dir" && "${FIRSTMATE_HARNESS:-claude}" "$@" )
+  ( cd "$dir" && "${FIRSTMATE_HARNESS:-codex}" "$@" )
 }
