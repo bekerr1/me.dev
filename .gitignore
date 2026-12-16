@@ -12,6 +12,7 @@ secrets.env
 # lazy.nvim resolves plugin versions per machine; the lockfile is intentionally
 # not tracked so a stale pin on one box cannot break another.
 nvim/lazy-lock.json
+/nvim.log
 
 *.swp
 *~
@@ -20,3 +21,7 @@ nvim/lazy-lock.json
 # Written by the `skills` installer; belongs in $HOME, not here.
 skills-lock.json
 .agents/
+
+# Per-machine tool selection and Python caches.
+tools.local.yaml
+__pycache__/

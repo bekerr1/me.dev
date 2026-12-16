@@ -1,3 +1,6 @@
+tool_selected shell || return 0
+tool_group shell
+
 # Shell: bashrc/bash_profile loaders plus the machine-local stubs.
 
 link "$ME_ROOT/shell/bashrc" "$HOME/.bashrc"

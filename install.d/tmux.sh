@@ -1,3 +1,6 @@
+tool_selected tmux || return 0
+tool_group tmux
+
 # tmux: single config entry point at ~/.tmux.conf, fragments sourced by path,
 # plus the persistence plugins as pinned clones.
 
@@ -14,16 +17,17 @@ link "$ME_ROOT/tmux/tmux.conf" "$HOME/.config/tmux/tmux.conf"
 
 # Persistence plugins. Cloned directly rather than through TPM, which needs an
 # interactive `prefix + I` and would break an unattended install.
-section plugins
-if [[ $ME_NO_NET == 1 ]]; then
-  partial "not fetching tmux plugins (--no-net)"
-else
-  clone_pinned tmux-resurrect "$TMUX_RESURRECT_REPO" "$TMUX_RESURRECT_REF" \
-    "$TMUX_PLUGIN_DIR/tmux-resurrect"
-  clone_pinned tmux-continuum "$TMUX_CONTINUUM_REPO" "$TMUX_CONTINUUM_REF" \
-    "$TMUX_PLUGIN_DIR/tmux-continuum"
-  run mkdir -p "$HOME/.local/share/tmux/resurrect"
-fi
+for plugin in tmux-resurrect tmux-continuum; do
+  tool_selected "$plugin" || continue
+  tool_group "$plugin"
+  if tool_install "$plugin"; then
+    if [[ $plugin == tmux-resurrect ]]; then
+      clone_pinned "$plugin" "$TMUX_RESURRECT_REPO" "$(tool_version "$plugin" "$TMUX_RESURRECT_REF")" "$TMUX_PLUGIN_DIR/$plugin"
+    else
+      clone_pinned "$plugin" "$TMUX_CONTINUUM_REPO" "$(tool_version "$plugin" "$TMUX_CONTINUUM_REF")" "$TMUX_PLUGIN_DIR/$plugin"
+    fi
+  fi
+done
 
 if have tmux; then
   ver=$(tmux -V | sed 's/[^0-9.]*//g')

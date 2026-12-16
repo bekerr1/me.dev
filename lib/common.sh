@@ -46,7 +46,12 @@ os_name() {
   esac
 }
 
-have() { command -v "$1" >/dev/null 2>&1; }
+have() {
+  local path
+  path=$(command -v "$1" 2>/dev/null) || return 1
+  case "$path" in */codex-path/*) return 1 ;; esac
+  return 0
+}
 
 # pkg_install <pkg[:cmd]>...  -- install whichever of these are missing.
 pkg_install() {
@@ -71,8 +76,8 @@ pkg_install() {
       fi
       for p in "${missing[@]}"; do
         case "$p" in
-          ghostty|docker-desktop) run brew install --cask "$p" ;;
-          *)       run brew install "$p" ;;
+          ghostty|docker-desktop|cursor) run env HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_NO_INSTALL_CLEANUP=1 brew install --cask "$p" ;;
+          *)       run env HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_NO_INSTALL_CLEANUP=1 brew install "$p" ;;
         esac && ok "$p"
       done
       ;;
@@ -294,8 +299,8 @@ install_pi() {
 # (link, generate, clone_pinned and the tool installers all do this for you).
 # At the end of a run, install.sh compares the declarations with the manifest
 # from the previous run and removes whatever is no longer declared. So deleting
-# a `link` line, a tool, or a whole module from this repo removes it from every
-# machine on the next `me install` -- no cleanup code needed.
+# a path from a selected, fully run group retires it. Removing a tool from the
+# local selection leaves its old group and installation alone.
 #
 # Safety rules:
 #   - Entries are grouped by module, or module/section once a module calls
@@ -318,7 +323,7 @@ own() { ME_OWNED+=("$ME_GROUP"$'\t'"$1"); }
 # section <name>  -- start a new group inside the current module. Put it before
 # any early return that skips the section, so that skip can be marked partial
 # without holding up pruning of the rest of the module.
-section() { ME_GROUP="${ME_GROUP%%/*}/$1"; ME_ENTERED+=("$ME_GROUP"); }
+section() { ME_GROUP="${ME_TOOL_GROUP:-${ME_GROUP%%/*}}/$1"; ME_ENTERED+=("$ME_GROUP"); }
 
 # partial [why]  -- the current group skipped part of its work, so it did not
 # declare everything it owns. Keep its previous entries instead of pruning.

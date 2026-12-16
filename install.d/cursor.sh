@@ -1,7 +1,7 @@
 # Cursor: the vscode-neovim extension, so the nvim config (and its vscode.lua
 # branch) drives the editor, plus the one setting the extension wants;
 # vscode-clangd for C/C++ navigation; vscode-go for Go; rust-analyzer for Rust.
-# The language servers themselves come from pixi.sh (clangd, gopls) and rust.sh
+# Language servers come from go.sh (gopls), pixi.sh (clangd), and rust.sh
 # (rust-analyzer).
 #
 # Cursor rewrites settings.json from its own UI, so it is not linked from the
@@ -12,32 +12,40 @@
 # shellcheck disable=SC1091
 . "$ME_ROOT/tools.env"
 
-if ! have cursor; then
-  skip "cursor not installed"
+tool_selected cursor || return 0
+tool_group cursor
+cursor_bin=$(tool_path cursor)
+if [[ -z $cursor_bin ]]; then
+  skip "cursor app/CLI not found; install Cursor separately"
   return 0
 fi
 
-# --- extension ------------------------------------------------------------
+if ! have cursor; then link "$cursor_bin" "$HOME/.local/bin/cursor"; fi
 
-section extension
-installed=$(cursor --list-extensions --show-versions 2>/dev/null)
-for want in "asvetliakov.vscode-neovim@$VSCODE_NEOVIM_VERSION" \
-            "llvm-vs-code-extensions.vscode-clangd@$VSCODE_CLANGD_VERSION" \
-            "golang.go@$VSCODE_GO_VERSION" \
-            "rust-lang.rust-analyzer@$VSCODE_RUST_ANALYZER_VERSION"; do
+installed=$("$cursor_bin" --list-extensions --show-versions 2>/dev/null)
+for name in cursor-neovim cursor-clangd cursor-go cursor-rust; do
+  tool_selected "$name" || continue
+  tool_group "$name"
+  tool_install "$name" || continue
+  case "$name" in
+    cursor-neovim) extension=asvetliakov.vscode-neovim; version="$VSCODE_NEOVIM_VERSION" ;;
+    cursor-clangd) extension=llvm-vs-code-extensions.vscode-clangd; version="$VSCODE_CLANGD_VERSION" ;;
+    cursor-go) extension=golang.go; version="$VSCODE_GO_VERSION" ;;
+    cursor-rust) extension=rust-lang.rust-analyzer; version="$VSCODE_RUST_ANALYZER_VERSION" ;;
+  esac
+  want="$extension@$(tool_version "$name" "$version")"
   if grep -qxF "$want" <<< "$installed"; then
     skip "$want"
-  elif [[ $ME_NO_NET == 1 ]]; then
-    partial "not installing $want (--no-net)"
   elif [[ $ME_DRY_RUN == 1 ]]; then
     ok "dry run: would install $want"
-  elif cursor --install-extension "$want" --force >/dev/null 2>&1; then
+  elif "$cursor_bin" --install-extension "$want" --force; then
     ok "$want"
   else
-    warn "could not install $want; run: cursor --install-extension $want"
+    warn "could not install $want"; partial
   fi
 done
 
+tool_group cursor
 # --- settings -------------------------------------------------------------
 
 section settings
@@ -53,23 +61,13 @@ esac
 #   trampoline, so clangd can locate its builtin headers.
 # --query-driver: lets clangd run a pixi project's compiler to learn where its
 #   standard headers are. Without it, <vector> is not found in pixi builds.
-# go.alternateTools: absolute paths for the same reason as clangd.path. Here
-#   the ~/.pixi/bin trampolines, not the env binaries: they set GOROOT,
-#   GOTOOLCHAIN and PATH exactly as the shell's `go` does.
+# go.alternateTools: absolute paths to the selected Go and gopls binaries,
+#   including existing installations from other providers.
 # rust-analyzer.server.path: rustup's proxy instead of the server bundled in the
 #   extension, so it matches the project's toolchain. It finds cargo in
 #   ~/.cargo/bin on its own, without the shell's PATH.
-merge=$(printf '{"extensions.experimental.affinity": {"asvetliakov.vscode-neovim": 1},
-  "clangd.path": "%s/.pixi/envs/clang-tools/bin/clangd",
-  "clangd.arguments": ["--query-driver=**/.pixi/envs/*/bin/*"],
-  "go.alternateTools": {"go": "%s/.pixi/bin/go", "gopls": "%s/.pixi/bin/gopls"},
-  "rust-analyzer.server.path": "%s/.cargo/bin/rust-analyzer"}' \
-  "$HOME" "$HOME" "$HOME" "$HOME")
-
-if ! have python3; then
-  warn "python3 not found; add to $(prettify "$settings"): $merge"
-  return 0
-fi
+merge=$(python3 "$ME_ROOT/scripts/tools.py" cursor-settings)
+[[ $merge != '{}' ]] || return 0
 
 # Exit codes: 0 already set, 10 would change, 2 unparseable (comments or
 # trailing commas, which settings.json allows but json does not).

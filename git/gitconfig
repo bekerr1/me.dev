@@ -4,7 +4,7 @@
 # which is included at the bottom and never tracked.
 
 [core]
-	editor = nvim -u ~/.config/me/root/git/editor.vim
+	editor = ~/.config/me/root/git/editor
 	excludesfile = ~/.config/me/root/git/gitignore_global
 	pager = less -FRX
 

@@ -1,6 +1,16 @@
+tool_selected neovim || return 0
+tool_group neovim
+
 # Neovim: link the config and let lazy.nvim fetch plugins on first launch.
 
 link "$ME_ROOT/nvim" "$HOME/.config/nvim"
+
+if tool_selected neovim-plugins; then
+  generate "$ME_STATE/neovim-plugins" <<< "$(tool_mode neovim-plugins)"
+else
+  # This generated switch is configuration, never plugin/user data.
+  [[ ! -f "$ME_STATE/neovim-plugins" ]] || run rm -f "$ME_STATE/neovim-plugins"
+fi
 
 if have nvim; then
   ver=$(nvim --version | head -1 | sed 's/^NVIM v//')
@@ -24,7 +34,9 @@ have rg || warn "ripgrep not found -- telescope live_grep will be very slow"
 # missing, remove what is no longer listed. Deliberately not `sync`, which also
 # updates every plugin to its newest commit, so two runs would not agree.
 # Update on purpose with :Lazy update.
-if [[ $ME_MINIMAL == 1 || $ME_NO_NET == 1 ]]; then
+if ! tool_install neovim-plugins; then
+  skip "not reconciling unselected, existing, or configuration-only plugins"
+elif [[ $ME_MINIMAL == 1 || $ME_NO_NET == 1 ]]; then
   skip "not reconciling plugins (--minimal/--no-net)"
 elif [[ $ME_DRY_RUN == 1 ]]; then
   skip "dry run: not reconciling plugins"

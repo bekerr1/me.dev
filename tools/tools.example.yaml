@@ -1,0 +1,102 @@
+# Machine-local tool selection. Delete entries you do not want before installing.
+# Unlisted tools are ignored. Removal never uninstalls existing software.
+# manage: install if missing; reuse an existing installation by default.
+# configure: apply configuration only, with no downloads for that tool.
+# Optional version requests enforcement; supported by release/Pixi/Git/extension
+# installers, not Homebrew/apt. Defaults for new installs remain in tools.env.
+# This is a small YAML subset: tools array, name/mode/version scalar fields only.
+# Dependencies are explicit; validation tells you if another entry is required.
+tools:
+  - name: curl
+    mode: manage
+  - name: git
+    mode: manage
+  - name: tmux
+    mode: manage
+  - name: neovim
+    mode: manage
+  - name: ripgrep
+    mode: manage
+  - name: fzf
+    mode: manage
+  - name: ghostty
+    mode: manage
+  - name: shell
+    mode: configure
+  # Docker Desktop on macOS; Engine, containerd, runc, iptables on Linux.
+  - name: docker
+    mode: manage
+  - name: kubectl
+    mode: manage
+  - name: helm
+    mode: manage
+  - name: kind
+    mode: manage
+  - name: pixi
+    mode: manage
+  # includes: gofmt
+  - name: go
+    mode: manage
+  # requires: go
+  - name: gopls
+    mode: manage
+  # macOS: Homebrew/existing; Linux requires: pixi
+  - name: clang-tools
+    mode: manage
+  # macOS: Homebrew/existing; Linux requires: pixi
+  - name: cmake
+    mode: manage
+  # macOS: Homebrew/existing; Linux requires: pixi
+  - name: ninja
+    mode: manage
+  # macOS: Homebrew/existing; Linux requires: pixi
+  - name: gcc
+    mode: manage
+  - name: rustup
+    mode: manage
+  # requires: rustup
+  # includes: cargo, rust-analyzer, rust-src, rustfmt, clippy
+  - name: rust
+    mode: manage
+  - name: cursor
+    mode: manage
+  - name: claude
+    mode: configure
+  - name: codex
+    mode: configure
+  - name: skills
+    mode: manage
+  - name: firstmate
+    mode: manage
+  - name: no-mistakes
+    mode: manage
+  - name: treehouse
+    mode: manage
+  - name: pi
+    mode: manage
+  # requires: tmux
+  - name: tmux-resurrect
+    mode: manage
+  # requires: tmux, tmux-resurrect
+  - name: tmux-continuum
+    mode: manage
+  # requires: neovim
+  # includes: lazy.nvim, kanagawa.nvim, lualine.nvim, nvim-tree.lua, nvim-treesitter, telescope.nvim, gitsigns.nvim, nvim-autopairs, indentmini.nvim, nvim-web-devicons, plenary.nvim, telescope-fzf-native.nvim, Treesitter parsers
+  - name: neovim-plugins
+    mode: manage
+  # requires: cursor
+  - name: cursor-neovim
+    mode: manage
+  # requires: cursor
+  - name: cursor-clangd
+    mode: manage
+  # requires: cursor
+  - name: cursor-go
+    mode: manage
+  # requires: cursor
+  - name: cursor-rust
+    mode: manage
+  - name: node
+    mode: manage
+  - name: gh
+    mode: manage

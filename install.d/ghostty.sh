@@ -1,3 +1,6 @@
+tool_selected ghostty || return 0
+tool_group ghostty
+
 # Ghostty: the terminal config. The app itself is installed by the packages
 # module; the config is linked whether or not it is installed yet, the same as
 # tmux and nvim.

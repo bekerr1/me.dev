@@ -1,3 +1,5 @@
+tool_selected rustup || return 0
+tool_group rustup
 # Rust: rustup plus a pinned default toolchain, with rust-analyzer and rust-src
 # for Cursor. rustup rather than pixi so each project's rust-toolchain.toml is
 # honoured and targets/components can be added.
@@ -11,11 +13,14 @@
 
 # shellcheck disable=SC1091
 . "$ME_ROOT/tools.env"
+RUSTUP_VERSION=$(tool_version rustup "$RUSTUP_VERSION")
+RUST_VERSION=$(tool_version rust "$RUST_VERSION")
 
 # Linker. In the shell, pixi's cc is first on PATH; Cursor started from the
-# desktop has no cc on PATH at all. Pin cargo to the system one (packages.sh)
+# desktop has no cc on PATH at all. Pin cargo to the system one (installed separately)
 # so both link the same way, against system libraries only.
-if [[ $(os_name) == linux ]]; then
+if tool_selected rust && [[ $(tool_mode rust) == manage && $(os_name) == linux ]]; then
+  [[ -x /usr/bin/cc ]] || warn "Rust requires a system C compiler at /usr/bin/cc; install it separately"
   case "$(uname -m)" in
     x86_64|amd64)  rust_target=x86_64-unknown-linux-gnu ;;
     aarch64|arm64) rust_target=aarch64-unknown-linux-gnu ;;
@@ -27,43 +32,44 @@ linker = "/usr/bin/cc"
 CARGO
 fi
 
-section toolchain
-if [[ $ME_NO_NET == 1 ]]; then
-  partial "not installing rust (--no-net)"
-  return 0 2>/dev/null || true
-fi
-
-rustup="$HOME/.cargo/bin/rustup"
+rustup=$(tool_path rustup)
+rustup="${rustup:-$HOME/.cargo/bin/rustup}"
 components=(rust-analyzer rust-src rustfmt clippy)
 
-if [[ -x $rustup ]] && "$rustup" --version 2>/dev/null | grep -qF "rustup $RUSTUP_VERSION "; then
-  skip "rustup $RUSTUP_VERSION"
-elif [[ $ME_DRY_RUN == 1 ]]; then
-  ok "dry run: would install rustup $RUSTUP_VERSION"
-else
-  case "$(os_name)-$(uname -m)" in
-    linux-x86_64)               target=x86_64-unknown-linux-gnu ;;
-    linux-aarch64|linux-arm64)  target=aarch64-unknown-linux-gnu ;;
-    macos-x86_64)               target=x86_64-apple-darwin ;;
-    macos-arm64)                target=aarch64-apple-darwin ;;
-    *) warn "rust: unsupported platform $(os_name)-$(uname -m)"; return 0 ;;
-  esac
-  url="https://static.rust-lang.org/rustup/archive/$RUSTUP_VERSION/$target/rustup-init"
-  tmp=$(mktemp -d)
-  if curl -fsSL "$url" -o "$tmp/rustup-init" && curl -fsSL "$url.sha256" -o "$tmp/sum" \
-     && [[ "$(cut -d' ' -f1 "$tmp/sum")" == "$( (sha256sum "$tmp/rustup-init" 2>/dev/null || shasum -a 256 "$tmp/rustup-init") | cut -d' ' -f1)" ]]; then
-    chmod +x "$tmp/rustup-init"
-    # Installs or upgrades rustup in place; the toolchain is handled below.
-    if "$tmp/rustup-init" -y --no-modify-path --profile minimal --default-toolchain none >/dev/null 2>&1; then
-      ok "rustup $RUSTUP_VERSION -> ~/.cargo/bin"
-    else
-      warn "rustup-init failed; run it by hand: $url"
-    fi
+if tool_install rustup; then
+  rustup="$HOME/.cargo/bin/rustup"
+  if [[ -x $rustup ]] && "$rustup" --version 2>/dev/null | grep -qF "rustup $RUSTUP_VERSION "; then
+    skip "rustup $RUSTUP_VERSION"
+  elif [[ $ME_DRY_RUN == 1 ]]; then
+    ok "dry run: would install rustup $RUSTUP_VERSION"
   else
-    warn "rust: could not fetch or verify $url"
+    case "$(os_name)-$(uname -m)" in
+      linux-x86_64)               target=x86_64-unknown-linux-gnu ;;
+      linux-aarch64|linux-arm64)  target=aarch64-unknown-linux-gnu ;;
+      macos-x86_64)               target=x86_64-apple-darwin ;;
+      macos-arm64)                target=aarch64-apple-darwin ;;
+      *) warn "rust: unsupported platform $(os_name)-$(uname -m)"; return 0 ;;
+    esac
+    url="https://static.rust-lang.org/rustup/archive/$RUSTUP_VERSION/$target/rustup-init"
+    tmp=$(mktemp -d)
+    if curl -fsSL "$url" -o "$tmp/rustup-init" && curl -fsSL "$url.sha256" -o "$tmp/sum" \
+       && [[ "$(cut -d' ' -f1 "$tmp/sum")" == "$( (sha256sum "$tmp/rustup-init" 2>/dev/null || shasum -a 256 "$tmp/rustup-init") | cut -d' ' -f1)" ]]; then
+      chmod +x "$tmp/rustup-init"
+      # Installs or upgrades rustup in place; the toolchain is handled below.
+      if "$tmp/rustup-init" -y --no-modify-path --profile minimal --default-toolchain none >/dev/null 2>&1; then
+        ok "rustup $RUSTUP_VERSION -> ~/.cargo/bin"
+      else
+        warn "rustup-init failed; run it by hand: $url"
+      fi
+    else
+      warn "rust: could not fetch or verify $url"
+    fi
+    rm -rf "$tmp"
   fi
-  rm -rf "$tmp"
 fi
+tool_selected rust || return 0
+tool_group rust
+tool_install rust || return 0
 
 if [[ ! -x $rustup ]]; then
   [[ $ME_DRY_RUN == 1 ]] || warn "rustup missing; skipping the toolchain"

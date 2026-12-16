@@ -1,3 +1,6 @@
+tool_selected git || return 0
+tool_group git
+
 # Git: config, global ignore, and the minimal commit-message editor.
 
 link "$ME_ROOT/git/gitconfig" "$HOME/.gitconfig"

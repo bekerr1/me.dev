@@ -5,6 +5,8 @@
 #   me install [args...]   re-run the installer (all install.sh flags work)
 #   me update              git pull, then reinstall
 #   me sync                relink config only; no network, no plugin sync
+#   me tools [init]        inventory, or generate a full local selection
+#   me plan               preview selected changes
 #   me pins                report which pinned upstreams have moved
 #   me edit                open the repo in nvim
 #   me doctor              check that everything is wired up correctly
@@ -12,14 +14,20 @@
 
 set -euo pipefail
 
-ME_ROOT="$(cd "$HOME/.config/me/root" 2>/dev/null && pwd -P)" \
-  || { echo "me: ~/.config/me/root is missing -- run install.sh from the repo" >&2; exit 1; }
+# Resolve from this checkout, including before the first installation.
+ME_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
+export ME_ROOT
 cd "$ME_ROOT"
 
 cmd="${1:-doctor}"
 [[ $# -gt 0 ]] && shift
 
 case "$cmd" in
+  rollback)
+    if [[ $# -eq 0 ]]; then exec python3 "$ME_ROOT/scripts/rollback.py" list; fi
+    exec python3 "$ME_ROOT/scripts/rollback.py" restore "$@" ;;
+  tools)   exec python3 "$ME_ROOT/scripts/tools.py" "$@" ;;
+  plan)    exec ./install.sh --dry-run "$@" ;;
   install) exec ./install.sh "$@" ;;
   update)  git pull --ff-only && exec ./install.sh "$@" ;;
   sync)    exec ./install.sh --no-net "$@" ;;
@@ -27,6 +35,6 @@ case "$cmd" in
   edit)    exec nvim "$ME_ROOT" ;;
   cd)      printf '%s\n' "$ME_ROOT" ;;
   doctor)  exec ./scripts/doctor.sh ;;
-  -h|--help|help) sed -n '3,12p' "$0" | sed 's/^#\ \?//' ;;
+  -h|--help|help) sed -n '3,14p' "$0" | sed 's/^#\ \?//' ;;
   *) printf 'me: unknown command %s (try: me help)\n' "$cmd" >&2; exit 1 ;;
 esac

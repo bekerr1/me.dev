@@ -1,7 +1,8 @@
 # Core environment. Loaded first; later modules may depend on these.
 
-export EDITOR=nvim
-export VISUAL=nvim
+if command -v nvim >/dev/null 2>&1; then EDITOR=nvim; else EDITOR=vi; fi
+export EDITOR
+export VISUAL="$EDITOR"
 export PAGER=less
 export LESS='-FRX'          # quit-if-one-screen, keep colors, no altscreen wipe
 export MANPAGER='less -FRX'

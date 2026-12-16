@@ -4,93 +4,128 @@ One repo for the whole development environment: shell, git, tmux, neovim, and
 the agent harness configuration. Clone it on any machine (macOS, Linux, or a box you only ever reach over ssh),
 run one command, and be productive.
 
-```bash
-git clone <this-repo> ~/Development/me && ~/Development/me/install.sh
-```
-
-A fresh Ubuntu install has neither `git` nor `curl`. The installer adds `curl`
-itself, but you need `git` to clone, so on a brand-new machine start with:
+Start by generating a **machine-local selection**, then delete the tools you
+do not want before installing anything:
 
 ```bash
-sudo apt install -y git
+./bin/me tools init       # creates tools.local.yaml with every supported tool
+# Edit tools.local.yaml and delete unwanted entries.
+./bin/me tools            # inspect selected tools and existing installations
+./bin/me plan             # preview; no installations or persistent state changes
+./bin/me install          # apply the remaining selections
+./bin/me doctor           # verify the selected setup
 ```
 
-Everything is symlinked back to the checkout, so `git pull` updates the live
-config. Nothing is copied except the two machine-local files that must not be
-tracked.
+Python 3 is required (no extra Python packages). On macOS, install Xcode Command
+Line Tools and Homebrew first if you need new system packages. Existing tools
+and apps can be reused, including Docker Desktop and Cursor app bundles whose
+launchers are not on PATH. On a fresh Linux machine, install Git and Python 3
+through the OS package manager before cloning this repo. Linux Rust builds
+also need a system C compiler at `/usr/bin/cc` (installed separately).
 
-## Install
+## Local tool selection
 
-| Command | What it does |
+`tools.local.yaml` is gitignored and specific to this checkout/machine. The
+installer refuses to run without a selection file. `tools/tools.example.yaml`
+is the full tracked template; `tools/catalog.json` lists supported installers,
+dependencies, and bundled components. Adding a catalog entry never selects it
+on an existing machine.
+
+```yaml
+tools:
+  - name: shell
+    mode: configure
+  - name: git
+    mode: configure
+  - name: tmux
+  - name: kubectl
+    version: "v1.37.0"
+```
+
+- Unlisted tools are ignored, including their configuration and downloads.
+- `mode: manage` is the default: install if missing, reuse any existing
+  installation when `version` is omitted. It does not automatically upgrade it.
+- `mode: configure` applies repo configuration without installing that tool.
+  Shell, Claude, and Codex support configuration only. Cursor/Grok Build can be
+  reused from its app bundle or installed through Homebrew.
+- `version` opts into version enforcement. Downloads, Pixi packages, Git refs,
+  and Cursor extensions support it. Homebrew/apt packages and Docker Desktop
+  do not; update them through their normal managers.
+- Missing tools without an explicit version use the repo's existing defaults
+  from `tools.env` and `pixi/pixi-global.toml`. This change does not switch every
+  installer to tracking upstream latest. Docker Engine, kubectl, Helm, and kind
+  also accept `version: latest`.
+- Removing an entry stops management and preserves installed software, config,
+  and user data. No package is automatically uninstalled.
+
+The file uses a deliberately small YAML subset: a `tools` array with `name`
+first, optional `mode` and `version` scalar fields, and comments. Keep the
+example's indentation. Duplicate/unknown names, unsupported fields, and
+unsupported version policies fail validation before installation. `tools: []`
+selects nothing. Dependencies needed for installation must be explicit; validation identifies
+missing entries. Existing Rust installations do not require selecting a new
+rustup provider. A dependency can use `configure` when it is already installed.
+
+Select add-ons separately: `tmux-resurrect`, `tmux-continuum`, `neovim-plugins`,
+`cursor-neovim`, `cursor-clangd`, `cursor-go`, and `cursor-rust`. Cursor itself
+is installed separately. `node` supplies Node/npm/npx for skills; `gh` supplies GitHub CLI for firstmate.
+GitHub authentication is a separate manual step. `rust` includes Cargo, rust-analyzer,
+rust-src, rustfmt, and Clippy; `clang-tools` includes clangd and clang-format.
+The catalog lists other bundled components.
+
+Go installs from checksum-verified official archives, with `go` and `gofmt`
+linked into `~/.local/bin`. gopls is built with `go install` into the same bin
+directory. Neither requires Pixi. The gopls build uses the selected Go compiler
+with automatic toolchain downloads disabled; incompatible pins fail explicitly.
+
+On macOS, CMake, Ninja, and missing compiler tools use Homebrew; existing Apple
+compiler tools are reused. Pixi is optional and is not required for these tools.
+On Linux, Pixi installs selected missing/pinned C/C++ and build packages into `me-<tool>` global
+environments. It does not sync the full repo manifest or remove unrelated Pixi
+environments. An old symlink to the repo's Pixi manifest is converted to a local
+file, preserving its contents before Pixi edits it. Existing language tools from
+other providers are reused unless a version is explicitly requested.
+
+Use `ME_TOOLS_FILE=/path/to/tools.yaml` with any command to share a selection
+between checkouts. `install.sh` also accepts `--tools-file /path/to/tools.yaml`.
+
+## Installation and inventory
+
+| Command | Behavior |
 | --- | --- |
-| `./install.sh` | Everything: system packages (curl, git, Ghostty), shell, git, tmux, neovim, cloud tools, agent instructions and all agent tooling |
-| `./install.sh --minimal` | curl and git, then shell, git, tmux only, for servers and jump boxes. No Ghostty. |
-| `./install.sh --only nvim` | One module |
-| `./install.sh --only cloud-tools` | Kubernetes clients and a local Docker runtime |
-| `./install.sh --no-net` | Relink config, download nothing |
-| `./install.sh --dry-run` | Show what would change |
+| `./install.sh` | Apply the local selection |
+| `./install.sh --minimal` | Restrict selected tools to core packages, shell, Git, tmux |
+| `./install.sh --only nvim` | Run one installer module, still respecting tool selection |
+| `./install.sh --skip agents` | Skip a module |
+| `./install.sh --no-net` | Apply selected configuration without downloads |
+| `./install.sh --dry-run` | Preview changes |
 
-Re-running is always safe. Anything real that is in the way moves to
-`~/.me-backup/` first.
+`--only` and `--minimal` narrow a selection; they never add tools to it. A later
+`doctor` checks the entire local selection, so intentionally filtered installs
+can still report other selected tools as missing.
 
-### Desired state
+After a real run, `~/.config/me/state/tools.json` records observed versions,
+paths, selected modes, catalog providers, and whether an installation was
+pre-existing or installed by this repo. Unknown versions stay `unknown`.
+Explicit version mismatches are reported as such; requested versions are never
+recorded as successfully installed just because a download was attempted.
+`./bin/me tools` rescans the machine instead of trusting that saved record.
+Detection uses the current PATH plus known user bin and Mac app locations;
+review the paths if invoking it inside an app that supplies its own tools.
 
-The installer is declarative: each run converges the machine on what the repo
-describes, then reports `N change(s)` or `already up to date`. Add something
-and it gets installed; delete it from the repo and the next `me install` (or
-`me sync`) removes it from the machine. Nothing needs a matching cleanup step.
+Managed config and downloaded paths are also recorded in
+`~/.config/me/state/managed.tsv`. Successfully run tool groups reconcile their
+paths. Unselected, filtered, and incomplete groups keep their old entries,
+including entries from before per-tool selection existed. Real files replaced
+by config links are backed up to `~/.me-backup/`.
 
-This works through a manifest at `~/.config/me/state/managed.tsv`. Every path the
-installer manages is recorded against its module, and anything recorded last
-time but not declared this time is pruned. `link`, `generate`, `clone_pinned`,
-`install_release_binary` and `install_pi` all record their paths automatically.
-
-Pruning is deliberately conservative:
-
-- `--only` and `--skip` never prune modules they did not run.
-- A module that errors keeps everything it had.
-- A section a module skips (downloads under `--no-net`, desktop apps under
-  `--minimal`) is marked `partial` and keeps its old entries. The rest of the
-  module still reconciles.
-- A symlink you have repointed somewhere else is left alone.
-- System packages are never uninstalled.
-
-To add to it:
-
-| You want | Write, in an `install.d/*.sh` module |
-| --- | --- |
-| A config file or directory from the repo | `link "$ME_ROOT/x" "$HOME/.x"` |
-| A file built from repo content | `generate "$HOME/.x" < <(cmd)`, a redirect rather than a pipe |
-| A one-time stub the user edits (never pruned) | `write_if_changed "$ME_STATE/x" <<'EOF'` only if the file is missing |
-| A git repo at a fixed ref | `clone_pinned` with the pin in `tools.env` |
-| A single-binary GitHub release | `install_release_binary` with the pin in `tools.env` |
-| Anything else the installer creates | `own "$path"`, then create it idempotently |
-| A part a flag can skip | `section <name>` before it, `partial "why"` in the skip branch |
-| A whole new module | add `install.d/<name>.sh` and list it in `MODULES` in `install.sh` |
-| Clean up a link made before the manifest existed | `retire "$HOME/.x"` |
-
-`me install --dry-run` shows exactly what a run would add and remove.
-
-Neovim plugins reconcile the same way. The installer installs anything missing
-from the spec and removes anything no longer in it, but never updates plugins:
-use `:Lazy update` for that.
-
-### System packages
-
-`install.d/packages.sh` runs first and installs what has to come from the OS
-package manager: `curl`, `git` and `tmux` everywhere, plus Neovim, ripgrep,
-fzf and [Ghostty](https://ghostty.org), the default terminal, unless
-`--minimal` is set.
-It uses `apt-get` on Linux and Homebrew on macOS. Package installation on Linux
-uses `sudo` when a package is missing.
-`--no-net` reports what is missing but installs nothing.
-
-On Linux it also makes Ghostty the default terminal (Ctrl+Alt+T, "Open in
-Terminal") by writing `~/.config/xdg-terminals.list`.
+The installer does not bootstrap Homebrew, change your login shell, or perform
+application sign-in/setup. Shell configuration is Bash; macOS zsh users need to
+choose Bash separately or maintain their own zsh configuration.
 
 ### Cloud tools
 
-The default install adds pinned `kubectl`, `helm`, and `kind` to `~/.local/bin`.
+When selected, the installer adds `kubectl`, `helm`, and `kind` to `~/.local/bin`.
 On Linux it downloads Docker Engine and its bundled containerd from Docker and
 uses `sudo` to install and enable `me-docker.service` on systemd. If you already
 run packaged Docker, plan the switch before disabling `docker.service` and
@@ -100,37 +135,43 @@ the daemon. Re-run the installer with a newer version to apply Docker security
 updates. Linux users who need access to the socket can join the `docker` group
 separately, which grants root-equivalent access.
 
-On macOS the installer uses Docker Desktop via Homebrew. Open Docker Desktop
+When Docker is selected and missing, macOS uses Docker Desktop via Homebrew. Open Docker Desktop
 once to finish setup before running `kind`. Docker publishes a limited set of
 [older Desktop installers](https://docs.docker.com/desktop/release-notes/).
 
-The default versions are pinned in `tools.env`. Set `DOCKER_VERSION` (Linux),
-`KUBECTL_VERSION`, `HELM_VERSION`, or `KIND_VERSION` to a version upstream
-publishes for your platform, or to `latest`. Older Docker archives may be
-available without a published checksum.
+New cloud installs use default versions from `tools.env`. To enforce an update
+of an existing tool, add a version to its local selection, for example:
 
-```bash
-DOCKER_VERSION=latest KUBECTL_VERSION=latest HELM_VERSION=v4.3.1 KIND_VERSION=latest me install --only cloud-tools
+```yaml
+tools:
+  - name: kubectl
+    version: latest
+  - name: helm
+    version: "v4.3.1"
 ```
 
-Use `--skip cloud-tools` to omit the module. `--minimal` and `--no-net` skip
-installation of these tools.
+Then run `me plan` followed by `me install`. Linux Docker Engine also supports
+explicit versions and `latest`; Docker Desktop updates through its own manager.
+
+Delete unwanted cloud tool entries from `tools.local.yaml`. `--minimal` and
+`--no-net` also skip their installation.
 
 ## Languages in Cursor
 
-Go, Rust and C/C++ work in Cursor out of the box. Each language server comes
-from a pinned toolchain, and `install.d/cursor.sh` installs the matching
-extension and merges absolute paths into Cursor's `settings.json`, because Cursor
-started from the desktop does not get the shell's PATH.
+Select the language tools and their Cursor extensions to enable Go, Rust, and
+C/C++ support. New installations use the repo's default toolchain versions.
+`install.d/cursor.sh` installs selected extensions and merges absolute paths
+into Cursor's `settings.json`, because Cursor started from the desktop does not
+get the shell's PATH.
 
 | Language | Toolchain | Language server | Cursor extension |
 | --- | --- | --- | --- |
-| Go | pixi `go` env (`GOTOOLCHAIN=local`: bump the pin for newer Go) | gopls, same env | `golang.go` |
+| Go | existing Go or official go.dev archive | existing gopls or `go install` | `golang.go` |
 | Rust | rustup + pinned default toolchain (`install.d/rust.sh`); `rust-toolchain.toml` still honoured | rustup's `rust-analyzer` component | `rust-lang.rust-analyzer` |
-| C/C++ | compiler from each project's own `pixi.toml`; CMake + Ninja from pixi | clangd from pixi | `vscode-clangd` |
+| C/C++ | existing compiler; Homebrew on macOS, Pixi on Linux | existing clangd or platform provider | `vscode-clangd` |
 
-Rust links with the system `gcc` (C only, from apt), pinned in the generated
-`~/.cargo/config.toml`, so the terminal and Cursor link the same way. For
+On Linux, Rust links with the separately installed system C compiler at
+`/usr/bin/cc`, set in the generated `~/.cargo/config.toml`, so the terminal and Cursor link the same way. For
 clangd, configure CMake with `-DCMAKE_EXPORT_COMPILE_COMMANDS=ON`.
 
 No debuggers yet.
@@ -150,7 +191,9 @@ After install, `me` is on `$PATH`:
 me install    re-run the installer
 me update     git pull, then reinstall
 me sync       relink config only, no network
-me doctor     verify everything is wired up
+me tools      list selections and observed installations
+me plan       preview selected changes
+me doctor     verify the selected setup
 me pins       report which pinned upstreams have moved
 me edit       open this repo in nvim
 ```
@@ -162,7 +205,9 @@ install.sh          entry point; install.d/*.sh are the modules
 install.d/packages.sh  OS packages (curl, git, tmux, neovim, ...)
 install.d/cloud-tools.sh  kubectl, Helm, kind, and Docker
 lib/common.sh       symlink/backup/logging helpers
-tools.env           pinned versions of everything fetched from the network
+tools.env           default versions for direct downloads
+tools/catalog.json  tool catalog
+tools.local.yaml    local selections (gitignored)
 
 shell/              bashrc + bash_profile loaders; rc.d/*.sh is the real config
 git/                gitconfig, global ignore, and the minimal commit editor
@@ -226,11 +271,12 @@ installer symlinks it into every harness:
 
 Edit `agents/AGENTS.md` and run `me sync`. Never edit the copies.
 
-Third-party tooling, pinned in `tools.env`. `me pins` reports what has moved
-upstream; bump the pin and re-run `me install`.
+Third-party tooling has default versions in `tools.env`. `me pins` reports
+upstream changes. To update an existing installation, request its version in
+`tools.local.yaml` and rerun `me install`.
 
-All of it installs on every machine, no flags. `--minimal` and `--no-net` skip
-the lot, which is what you want on a server or a jump box.
+Agent tools and harness configuration are individually selected in
+`tools.local.yaml`. `--minimal` and `--no-net` skip agent downloads.
 
 | Tool | Lands in | Purpose |
 | --- | --- | --- |
@@ -252,4 +298,37 @@ Two notes on how these are installed:
   No sudo.
 - Pi's own installer is interactive and installs Node first. Pi also ships a
   self-contained binary per platform, so `install_pi` unpacks that release
-  instead: no Node needed. Update it by bumping `PI_VERSION`, not `pi update`.
+  instead: no Node needed. Request a version in the local selection to manage Pi updates.
+
+## Recovery
+
+Every real installer run saves a recovery snapshot under
+`~/.config/me/rollbacks/<id>` before changing user files. It captures the
+selected configuration, relevant user-installed tool paths, plugin/skill
+folders, and Homebrew package inventory. Snapshots have private permissions.
+Even a failed run finalizes its recovery record.
+
+```bash
+./bin/me rollback                         # list snapshots
+./bin/me rollback <id>                    # preview recovery
+./bin/me rollback <id> --apply            # restore affected user paths
+./bin/me rollback <id> --apply --packages # also uninstall added Homebrew packages
+```
+
+Rollback restores original files, permissions, and symlink targets. New files
+and tools are removed. Later user edits are moved into `later-edits-*` inside
+the snapshot before restoration, so they remain recoverable. Existing software
+is reused rather than upgraded unless a version is requested. Homebrew auto
+updates and install-time cleanup are disabled for repo package installs.
+
+Recovery also includes standalone copies of the recovery scripts and catalog.
+If the checkout is broken, use:
+
+```bash
+python3 ~/.config/me/rollbacks/<id>/recovery/scripts/rollback.py restore <id> --apply --packages
+```
+
+This restores the recorded environment paths and added packages. Homebrew's
+bootstrap itself, download/build caches, running application state, and login
+sessions are retained. It is not a full macOS/Time Machine snapshot. Linux
+Docker service changes outside the home directory require separate recovery.

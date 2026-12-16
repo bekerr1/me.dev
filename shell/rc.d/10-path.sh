@@ -18,6 +18,7 @@ path_append() {
 path_prepend /usr/local/bin
 path_prepend /opt/homebrew/bin            # macOS arm64
 path_prepend /opt/homebrew/sbin
+path_prepend "$HOME/.docker/bin"          # Docker Desktop CLI and kubectl
 path_prepend "$HOME/.cargo/bin"
 path_prepend "$HOME/go/bin"
 path_prepend "$HOME/.pixi/bin"            # pixi and its global tools
@@ -28,8 +29,8 @@ export PATH
 # Go: only export if a toolchain is actually present.
 if command -v go >/dev/null 2>&1; then
   export GOPATH="${GOPATH:-$HOME/go}"
-  export GOBIN="$GOPATH/bin"
-  path_prepend "$GOBIN"
+  export GOBIN="${GOBIN:-$GOPATH/bin}"
+  path_append "$GOBIN"
   export PATH
 fi
 

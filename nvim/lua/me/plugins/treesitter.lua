@@ -10,13 +10,13 @@ return {
   event = { "BufReadPost", "BufNewFile" },
   main = "nvim-treesitter.configs",
   opts = {
-    ensure_installed = {
+    ensure_installed = vim.g.me_manage_plugins and {
       "bash", "c", "cpp", "css", "diff", "dockerfile", "go", "gomod",
       "html", "javascript", "json", "jsonc", "lua", "luadoc", "make",
       "markdown", "markdown_inline", "python", "query", "regex", "rust",
       "toml", "tsx", "typescript", "vim", "vimdoc", "yaml",
-    },
-    auto_install = true,          -- grab a parser on first sight of a new filetype
+    } or {},
+    auto_install = vim.g.me_manage_plugins,          -- grab a parser on first sight of a new filetype
     highlight = { enable = true },
     indent = { enable = true },
     incremental_selection = {

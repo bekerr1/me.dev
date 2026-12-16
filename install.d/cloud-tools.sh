@@ -117,15 +117,29 @@ install_cloud_cli() {
 cloud_platform="$cloud_os-$cloud_arch"
 
 cloud_failed=0
-if [[ $cloud_os == linux ]]; then
-  pkg_install iptables
-  # shellcheck disable=SC1091
-  . "$ME_ROOT/lib/docker.sh"
-  install_docker_engine "$docker_arch" || { warn "Docker Engine setup did not complete"; cloud_failed=1; }
-else
-  pkg_install docker-desktop:/Applications/Docker.app/Contents/Resources/bin/docker
+if tool_selected docker; then
+  tool_group docker
+  if tool_install docker; then
+    DOCKER_VERSION=$(tool_version docker "$DOCKER_VERSION")
+    if [[ $cloud_os == linux ]]; then
+      pkg_install iptables
+      . "$ME_ROOT/lib/docker.sh"
+      install_docker_engine "$docker_arch" || cloud_failed=1
+    else
+      pkg_install docker-desktop:/Applications/Docker.app/Contents/Resources/bin/docker
+    fi
+  fi
 fi
-install_cloud_cli kubectl "$KUBECTL_VERSION" || cloud_failed=1
-install_cloud_cli helm "$HELM_VERSION" || cloud_failed=1
-install_cloud_cli kind "$KIND_VERSION" || cloud_failed=1
+for name in kubectl helm kind; do
+  tool_selected "$name" || continue
+  tool_group "$name"
+  case "$name" in
+    kubectl) version="$KUBECTL_VERSION" ;;
+    helm) version="$HELM_VERSION" ;;
+    kind) version="$KIND_VERSION" ;;
+  esac
+  if tool_install "$name"; then
+    install_cloud_cli "$name" "$(tool_version "$name" "$version")" || cloud_failed=1
+  fi
+done
 return "$cloud_failed"

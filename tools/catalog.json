@@ -1,0 +1,374 @@
+[
+  {
+    "name": "curl",
+    "command": "curl",
+    "provider": "system",
+    "module": "packages"
+  },
+  {
+    "name": "git",
+    "command": "git",
+    "provider": "system",
+    "module": "packages"
+  },
+  {
+    "name": "tmux",
+    "command": "tmux",
+    "provider": "system",
+    "module": "packages"
+  },
+  {
+    "name": "neovim",
+    "command": "nvim",
+    "provider": "system",
+    "module": "packages"
+  },
+  {
+    "name": "ripgrep",
+    "command": "rg",
+    "provider": "system",
+    "module": "packages"
+  },
+  {
+    "name": "fzf",
+    "command": "fzf",
+    "provider": "system",
+    "module": "packages"
+  },
+  {
+    "name": "ghostty",
+    "command": "ghostty",
+    "provider": "system",
+    "module": "packages"
+  },
+  {
+    "name": "shell",
+    "command": "bash",
+    "provider": "config",
+    "module": "shell"
+  },
+  {
+    "name": "docker",
+    "command": "docker",
+    "provider": "docker",
+    "module": "cloud-tools",
+    "pin": "DOCKER_VERSION",
+    "includes": [
+      "Docker Desktop (macOS)",
+      "Docker Engine, containerd, runc, iptables (Linux)"
+    ]
+  },
+  {
+    "name": "kubectl",
+    "command": "kubectl",
+    "provider": "release",
+    "module": "cloud-tools",
+    "pin": "KUBECTL_VERSION"
+  },
+  {
+    "name": "helm",
+    "command": "helm",
+    "provider": "release",
+    "module": "cloud-tools",
+    "pin": "HELM_VERSION"
+  },
+  {
+    "name": "kind",
+    "command": "kind",
+    "provider": "release",
+    "module": "cloud-tools",
+    "pin": "KIND_VERSION"
+  },
+  {
+    "name": "pixi",
+    "command": "pixi",
+    "provider": "release",
+    "module": "pixi",
+    "pin": "PIXI_VERSION"
+  },
+  {
+    "name": "go",
+    "command": "go",
+    "provider": "release",
+    "module": "go",
+    "pin": "GO_VERSION",
+    "includes": [
+      "gofmt"
+    ]
+  },
+  {
+    "name": "gopls",
+    "command": "gopls",
+    "provider": "go",
+    "module": "go",
+    "pin": "GOPLS_VERSION",
+    "requires": [
+      "go"
+    ]
+  },
+  {
+    "name": "clang-tools",
+    "command": "clangd",
+    "provider": "pixi",
+    "module": "pixi",
+    "env": "clang-tools",
+    "package": "clang-tools",
+    "requires": [
+      "pixi"
+    ],
+    "platforms": {
+      "macos": {
+        "provider": "system",
+        "module": "packages",
+        "requires": [],
+        "package": "llvm"
+      }
+    }
+  },
+  {
+    "name": "cmake",
+    "command": "cmake",
+    "provider": "pixi",
+    "module": "pixi",
+    "env": "cmake",
+    "package": "cmake",
+    "requires": [
+      "pixi"
+    ],
+    "platforms": {
+      "macos": {
+        "provider": "system",
+        "module": "packages",
+        "requires": [],
+        "package": "cmake"
+      }
+    }
+  },
+  {
+    "name": "ninja",
+    "command": "ninja",
+    "provider": "pixi",
+    "module": "pixi",
+    "env": "cmake",
+    "package": "ninja",
+    "requires": [
+      "pixi"
+    ],
+    "platforms": {
+      "macos": {
+        "provider": "system",
+        "module": "packages",
+        "requires": [],
+        "package": "ninja"
+      }
+    }
+  },
+  {
+    "name": "gcc",
+    "command": "gcc",
+    "provider": "pixi",
+    "module": "pixi",
+    "env": "gcc",
+    "package": "gcc",
+    "requires": [
+      "pixi"
+    ],
+    "platforms": {
+      "macos": {
+        "provider": "system",
+        "module": "packages",
+        "requires": [],
+        "package": "gcc"
+      }
+    }
+  },
+  {
+    "name": "rustup",
+    "command": "rustup",
+    "provider": "release",
+    "module": "rust",
+    "pin": "RUSTUP_VERSION"
+  },
+  {
+    "name": "rust",
+    "command": "rustc",
+    "provider": "rustup",
+    "module": "rust",
+    "pin": "RUST_VERSION",
+    "requires": [
+      "rustup"
+    ],
+    "includes": [
+      "cargo",
+      "rust-analyzer",
+      "rust-src",
+      "rustfmt",
+      "clippy"
+    ]
+  },
+  {
+    "name": "cursor",
+    "command": "cursor",
+    "provider": "system",
+    "module": "packages"
+  },
+  {
+    "name": "claude",
+    "command": "claude",
+    "provider": "external",
+    "module": "agents"
+  },
+  {
+    "name": "codex",
+    "command": "codex",
+    "provider": "external",
+    "module": "agents"
+  },
+  {
+    "name": "skills",
+    "command": "",
+    "provider": "npm",
+    "module": "agents",
+    "pin": "SKILLS_NPM_VERSION",
+    "requires": [
+      "node"
+    ]
+  },
+  {
+    "name": "firstmate",
+    "command": "",
+    "provider": "git",
+    "module": "agents",
+    "pin": "FIRSTMATE_REF",
+    "requires": [
+      "gh"
+    ]
+  },
+  {
+    "name": "no-mistakes",
+    "command": "no-mistakes",
+    "provider": "release",
+    "module": "agents",
+    "pin": "NO_MISTAKES_VERSION"
+  },
+  {
+    "name": "treehouse",
+    "command": "treehouse",
+    "provider": "release",
+    "module": "agents",
+    "pin": "TREEHOUSE_VERSION"
+  },
+  {
+    "name": "pi",
+    "command": "pi",
+    "provider": "release",
+    "module": "agents",
+    "pin": "PI_VERSION"
+  },
+  {
+    "name": "tmux-resurrect",
+    "command": "",
+    "provider": "git",
+    "module": "tmux",
+    "pin": "TMUX_RESURRECT_REF",
+    "requires": [
+      "tmux"
+    ]
+  },
+  {
+    "name": "tmux-continuum",
+    "command": "",
+    "provider": "git",
+    "module": "tmux",
+    "pin": "TMUX_CONTINUUM_REF",
+    "requires": [
+      "tmux",
+      "tmux-resurrect"
+    ]
+  },
+  {
+    "name": "neovim-plugins",
+    "command": "",
+    "provider": "lazy",
+    "module": "nvim",
+    "requires": [
+      "neovim"
+    ],
+    "includes": [
+      "lazy.nvim",
+      "kanagawa.nvim",
+      "lualine.nvim",
+      "nvim-tree.lua",
+      "nvim-treesitter",
+      "telescope.nvim",
+      "gitsigns.nvim",
+      "nvim-autopairs",
+      "indentmini.nvim",
+      "nvim-web-devicons",
+      "plenary.nvim",
+      "telescope-fzf-native.nvim",
+      "Treesitter parsers"
+    ]
+  },
+  {
+    "name": "cursor-neovim",
+    "command": "",
+    "provider": "extension",
+    "module": "cursor",
+    "extension": "asvetliakov.vscode-neovim",
+    "pin": "VSCODE_NEOVIM_VERSION",
+    "requires": [
+      "cursor"
+    ]
+  },
+  {
+    "name": "cursor-clangd",
+    "command": "",
+    "provider": "extension",
+    "module": "cursor",
+    "extension": "llvm-vs-code-extensions.vscode-clangd",
+    "pin": "VSCODE_CLANGD_VERSION",
+    "requires": [
+      "cursor"
+    ]
+  },
+  {
+    "name": "cursor-go",
+    "command": "",
+    "provider": "extension",
+    "module": "cursor",
+    "extension": "golang.go",
+    "pin": "VSCODE_GO_VERSION",
+    "requires": [
+      "cursor"
+    ]
+  },
+  {
+    "name": "cursor-rust",
+    "command": "",
+    "provider": "extension",
+    "module": "cursor",
+    "extension": "rust-lang.rust-analyzer",
+    "pin": "VSCODE_RUST_ANALYZER_VERSION",
+    "requires": [
+      "cursor"
+    ]
+  },
+  {
+    "name": "node",
+    "command": "node",
+    "provider": "system",
+    "module": "packages",
+    "includes": [
+      "npm",
+      "npx"
+    ]
+  },
+  {
+    "name": "gh",
+    "command": "gh",
+    "provider": "system",
+    "module": "packages",
+    "includes": []
+  }
+]
