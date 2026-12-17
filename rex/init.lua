@@ -50,6 +50,34 @@ local function terminal_cwd()
   return nil, err or "Could not read the terminal's working directory"
 end
 
+local function open_coding_tab(cwd, label)
+  local window, open_err = rex.session.new_window{
+    window_label = label,
+    layout = rex.layout.horizontal(0.6,
+      rex.layout.block{
+        flavor = "com.superlogical.terminal.shell",
+        label = "Neovim",
+        options = {
+          cwd = cwd,
+          shell = "none",
+          command = { "sh", "-c", 'PATH="$PATH:/opt/homebrew/bin" exec nvim "+NvimTreeOpen"' },
+        },
+      },
+      rex.layout.block{
+        flavor = "com.superlogical.terminal.shell",
+        label = "Codex",
+        options = {
+          cwd = cwd,
+          shell = "none",
+          command = { "sh", "-c", 'PATH="$HOME/.local/bin:$PATH" exec codex --profile brendank' },
+        },
+      }
+    ),
+  }
+  if not window then error(open_err, 0) end
+  return { window_id = window.window_id, block_ids = window.block_ids }
+end
+
 rex.action{
   name = "open_coding_tab",
   title = "Open Neovim and Codex Tab",
@@ -57,35 +85,63 @@ rex.action{
     if not ctx.block_id then error("Open a coding tab from a terminal pane", 0) end
     local cwd, cwd_err = terminal_cwd()
     if not cwd then error(cwd_err, 0) end
-
-    local window, open_err = rex.session.new_window{
-      window_label = "Code",
-      layout = rex.layout.horizontal(0.6,
-        rex.layout.block{
-          flavor = "com.superlogical.terminal.shell",
-          label = "Neovim",
-          options = {
-            cwd = cwd,
-            shell = "none",
-            command = { "sh", "-c", 'PATH="$PATH:/opt/homebrew/bin" exec nvim "+NvimTreeOpen"' },
-          },
-        },
-        rex.layout.block{
-          flavor = "com.superlogical.terminal.shell",
-          label = "Codex",
-          options = {
-            cwd = cwd,
-            shell = "none",
-            command = { "sh", "-c", 'PATH="$HOME/.local/bin:$PATH" exec codex --profile brendank' },
-          },
-        }
-      ),
-    }
-    if not window then error(open_err, 0) end
-    return { window_id = window.window_id, block_ids = window.block_ids }
+    return open_coding_tab(cwd, "Code")
   end,
 }
 rex.bind("ctrl+e>shift+n", "open_coding_tab")
+
+local function git_output(cwd, command)
+  local result, err = rex.exec(command, { cwd = cwd })
+  if not result then error(err, 0) end
+  if not result.ok then error(result.stderr, 0) end
+  return result.stdout
+end
+
+rex.action{
+  name = "pick_git_worktree",
+  title = "Open Git Worktree…",
+  run = function(ctx)
+    if not ctx.block_id then error("Open the worktree picker from a terminal pane", 0) end
+    if ctx.server then error("The worktree picker requires a repository on this Rex server", 0) end
+    local cwd, cwd_err = terminal_cwd()
+    if not cwd then error(cwd_err, 0) end
+
+    local current = git_output(cwd, { "git", "rev-parse", "--show-toplevel" }):gsub("\r?\n$", "")
+    local worktrees = git_output(current, { "git", "worktree", "list", "--porcelain", "-z" })
+    local items, labels = {}, {}
+    for record in worktrees:gmatch("(.-)%z%z") do
+      local path = record:match("^worktree ([^%z]+)")
+      if path and not record:find("%zbare") and not record:find("%zprunable") then
+        local branch = record:match("%zbranch refs/heads/([^%z]+)")
+        local head = record:match("%zHEAD (%x+)")
+        local title = branch or (head and "Detached at " .. head:sub(1, 7)) or "Detached"
+        labels[path] = branch or path:match("[^/]+$") or "Detached"
+        items[#items + 1] = {
+          id = path,
+          title = title,
+          subtitle = path,
+          detail = path == current and "Current" or nil,
+          icon = "branch",
+        }
+      end
+    end
+
+    local path, reason, detail = rex.ui.pick{
+      title = "Open Git worktree",
+      placeholder = "Filter by branch or path",
+      items = items,
+    }
+    if not path then
+      if reason == "cancelled" or reason == "timeout" then return end
+      error(detail or "Could not open the worktree picker: " .. tostring(reason), 0)
+    end
+
+    local root = git_output(path, { "git", "rev-parse", "--show-toplevel" }):gsub("\r?\n$", "")
+    if root ~= path then error("The selected directory is no longer a Git worktree root", 0) end
+    return open_coding_tab(root, "Code: " .. labels[path])
+  end,
+}
+rex.bind("ctrl+e>g", "pick_git_worktree")
 
 rex.action{
   name = "review_git_changes",

@@ -17,6 +17,7 @@ Shift plus that letter.
 | `Ctrl-e p` | Go to the previous tab |
 | `Ctrl-e 1` through `Ctrl-e 9` | Jump to that tab position in the current session |
 | `Ctrl-e N` | Open a Code tab with Neovim and Codex |
+| `Ctrl-e g` | Pick a Git worktree and open its Code tab |
 | `Ctrl-e w` | Enter resize mode |
 | `Ctrl-e d` | Open Telescope Git Status in a Review tab |
 | `Ctrl-e e` | Send a literal `Ctrl-e` to the terminal |
@@ -35,6 +36,18 @@ Press `Ctrl-e N` to start both panes in the current terminal's working directory
 Neovim opens on the left with the file tree visible. `Ctrl-n` still toggles the
 tree. Codex opens on the right with the `brendank` profile, the same profile
 used by `cx`.
+
+## Switching worktrees and finding Codex sessions
+
+From a Git repository, press `Ctrl-e g` to browse its existing worktrees by
+branch and path. The picker marks your current worktree. Press `Enter` to
+open a new Code tab rooted at the selected checkout, or `Esc` to cancel.
+The tab shows the branch name, or the directory name for a detached checkout.
+
+In a shell, `cx resume --all` lists Codex sessions across working directories
+and shows the directory for each session. Use `cx resume <session-id>` to
+continue a specific session, or `cx queue --thread <id-or-name> --message "..."`
+to send a handoff to another session. Each session keeps its own history.
 
 ## Reviewing changes
 
