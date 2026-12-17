@@ -16,6 +16,7 @@ Shift plus that letter.
 | `Ctrl-e n` | Go to the next tab |
 | `Ctrl-e p` | Go to the previous tab |
 | `Ctrl-e 1` through `Ctrl-e 9` | Jump to that tab position in the current session |
+| `Ctrl-e N` | Open a Code tab with Neovim and Codex |
 | `Ctrl-e w` | Enter resize mode |
 | `Ctrl-e d` | Open Telescope Git Status in a Review tab |
 | `Ctrl-e e` | Send a literal `Ctrl-e` to the terminal |
@@ -27,6 +28,13 @@ you press `Esc` to return to typing.
 Tab numbers follow the current order from left to right, starting at 1.
 
 `Ctrl-e m` is not bound.
+
+## Starting a coding tab
+
+Press `Ctrl-e N` to start both panes in the current terminal's working directory.
+Neovim opens on the left with the file tree visible. `Ctrl-n` still toggles the
+tree. Codex opens on the right with the `brendank` profile, the same profile
+used by `cx`.
 
 ## Reviewing changes
 

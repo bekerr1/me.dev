@@ -51,6 +51,43 @@ local function terminal_cwd()
 end
 
 rex.action{
+  name = "open_coding_tab",
+  title = "Open Neovim and Codex Tab",
+  run = function(ctx)
+    if not ctx.block_id then error("Open a coding tab from a terminal pane", 0) end
+    local cwd, cwd_err = terminal_cwd()
+    if not cwd then error(cwd_err, 0) end
+
+    local window, open_err = rex.session.new_window{
+      window_label = "Code",
+      layout = rex.layout.horizontal(0.6,
+        rex.layout.block{
+          flavor = "com.superlogical.terminal.shell",
+          label = "Neovim",
+          options = {
+            cwd = cwd,
+            shell = "none",
+            command = { "sh", "-c", 'PATH="$PATH:/opt/homebrew/bin" exec nvim "+NvimTreeOpen"' },
+          },
+        },
+        rex.layout.block{
+          flavor = "com.superlogical.terminal.shell",
+          label = "Codex",
+          options = {
+            cwd = cwd,
+            shell = "none",
+            command = { "sh", "-c", 'PATH="$HOME/.local/bin:$PATH" exec codex --profile brendank' },
+          },
+        }
+      ),
+    }
+    if not window then error(open_err, 0) end
+    return { window_id = window.window_id, block_ids = window.block_ids }
+  end,
+}
+rex.bind("ctrl+e>shift+n", "open_coding_tab")
+
+rex.action{
   name = "review_git_changes",
   title = "Review Git Changes",
   run = function(ctx)
