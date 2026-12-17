@@ -1,8 +1,13 @@
--- The bar along the bottom. Deliberately narrow in what it reports: mode,
--- branch, file, diagnostics, position. No LSP progress, no plugin counters.
+-- Open buffers across the top, editing status along the bottom.
+local keys = {}
+for index = 1, 9 do
+  keys[index] = { "<C-t>" .. index, "<cmd>LualineBuffersJump! " .. index .. "<cr>", desc = "Go to open file " .. index }
+end
+
 return {
   "nvim-lualine/lualine.nvim",
   event = "VeryLazy",
+  keys = keys,
   dependencies = { "nvim-tree/nvim-web-devicons" },
   opts = {
     options = {
@@ -14,6 +19,11 @@ return {
       section_separators = { left = "", right = "" },
       globalstatus = true,
       disabled_filetypes = { statusline = { "NvimTree" } },
+    },
+    tabline = {
+      lualine_a = {
+        { "buffers", mode = 2, max_length = function() return vim.o.columns end },
+      },
     },
     sections = {
       lualine_a = { { "mode", fmt = function(s) return s:sub(1, 1) end } },

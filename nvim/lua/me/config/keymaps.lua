@@ -26,6 +26,8 @@ map({ "n", "v" }, "<leader>d", "d", { desc = "Delete into the unnamed register" 
 map("v", "p", '"0p', { desc = "Paste the last yank, not the last delete" })
 
 -- --- files ----------------------------------------------------------------
+map("n", "H", "<cmd>bprevious<cr>", { desc = "Previous open file" })
+map("n", "L", "<cmd>bnext<cr>", { desc = "Next open file" })
 map("n", "ss", "<cmd>w<cr>", { desc = "Save" })
 map("n", "QQ", "<cmd>q<cr>", { desc = "Quit" })
 map("n", "<Esc>", "<cmd>nohlsearch<cr>", { desc = "Clear search highlight" })

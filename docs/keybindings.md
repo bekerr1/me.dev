@@ -103,10 +103,15 @@ config change without disturbing the session you are working in.
 | Key | Action |
 | --- | --- |
 | `C-n` | Toggle the file tree, revealing the current file |
+| `H` / `L` | Previous / next open file in Normal mode |
+| `C-t` then `1`–`9` | Jump to that number in the open-file bar in Normal mode |
 | `ss` | Save |
 | `QQ` | Quit |
 | `Esc` | Clear search highlight |
 | `C-h/j/k/l` | Move between splits |
+
+The bar at the top shows open files by buffer position and highlights the
+current file. Use `gt` and `gT` to switch actual Neovim tab pages.
 
 ### Find (`<leader>f`)
 
