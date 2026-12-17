@@ -128,6 +128,21 @@ current file. Use `gt` and `gT` to switch actual Neovim tab pages.
 
 Inside a picker: `C-j`/`C-k` move, `Esc` closes.
 
+### Language servers
+
+With `gopls` installed, Neovim attaches it automatically in Go projects.
+Run `:checkhealth vim.lsp` to check the connection.
+
+| Key | Action |
+| --- | --- |
+| `gd` | Go to definition |
+| `<leader>k` | Show symbol documentation |
+| `grr` | Find references |
+| `grn` | Rename a symbol |
+| `gra` | Show code actions |
+| `C-x C-o` (Insert mode) | Request completion |
+| `<leader>e` | Show diagnostics for the current line |
+
 ### Git (`<leader>g`)
 
 | Key | Action |

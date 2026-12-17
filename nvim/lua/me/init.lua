@@ -16,4 +16,5 @@ if vim.g.vscode then
 end
 
 require("me.config.keymaps")
+require("me.config.lsp")
 require("me.config.lazy")

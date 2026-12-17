@@ -156,6 +156,14 @@ explicit versions and `latest`; Docker Desktop updates through its own manager.
 Delete unwanted cloud tool entries from `tools.local.yaml`. `--minimal` and
 `--no-net` also skip their installation.
 
+## Languages in Neovim
+
+Terminal Neovim 0.11 or newer attaches to `gopls` when it is installed. Select
+`go` and `gopls` in `tools.local.yaml` to manage them with the installer. Run
+`:checkhealth vim.lsp` in Neovim to see which servers are enabled and attached.
+Server configs live in `nvim/lsp/` and are enabled in `nvim/lua/me/config/lsp.lua`.
+See [language server keys](docs/keybindings.md#language-servers).
+
 ## Languages in Cursor
 
 Select the language tools and their Cursor extensions to enable Go, Rust, and
