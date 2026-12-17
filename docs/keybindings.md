@@ -113,6 +113,17 @@ config change without disturbing the session you are working in.
 The bar at the top shows open files by buffer position and highlights the
 current file. Use `gt` and `gT` to switch actual Neovim tab pages.
 
+### Markdown
+
+Press `Space m` in Normal mode to toggle rendered Markdown in the current
+buffer. Markdown opens in source view. With rendering on, Insert mode shows
+the source while you edit.
+
+On macOS, press `Space p` in Normal mode to open a foreground Quick Look
+preview of the current Markdown file or the file under the cursor in NvimTree.
+Press `Esc` to close it. QLMarkdown renders the saved file, so save your edits
+first to include them in the preview.
+
 ### Find (`<leader>f`)
 
 | Key | Action |

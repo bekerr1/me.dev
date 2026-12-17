@@ -90,6 +90,8 @@ def selection(required=False):
         entry.setdefault('mode', 'manage')
         if entry['mode'] not in ('manage', 'configure'):
             raise ValueError(f'{name}: mode must be manage or configure')
+        if name == 'qlmarkdown' and sys.platform != 'darwin':
+            raise ValueError(f'{name}: available only on macOS')
         tool = BY_NAME[name]
         if tool['provider'] in ('external', 'config') and entry['mode'] != 'configure':
             raise ValueError(f'{name}: only mode: configure is supported')
@@ -151,6 +153,7 @@ def command_path(tool):
     candidates = {
         'clang-tools': ['/opt/homebrew/opt/llvm/bin/clangd', '/usr/local/opt/llvm/bin/clangd'],
         'ghostty': ['/Applications/Ghostty.app/Contents/MacOS/ghostty', str(home / 'Applications/Ghostty.app/Contents/MacOS/ghostty')],
+        'qlmarkdown': ['/Applications/QLMarkdown.app', str(home / 'Applications/QLMarkdown.app')],
         'cursor': ['/Applications/Grok Build.app/Contents/Resources/app/bin/grok-build', str(home / 'Applications/Grok Build.app/Contents/Resources/app/bin/grok-build'), '/Applications/Cursor.app/Contents/Resources/app/bin/cursor', str(home / 'Applications/Cursor.app/Contents/Resources/app/bin/cursor')],
         'docker': ['/Applications/Docker.app/Contents/Resources/bin/docker'],
         'firstmate': [os.environ.get('FIRSTMATE_HOME', str(home / '.local/share/firstmate'))],

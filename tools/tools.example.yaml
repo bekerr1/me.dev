@@ -21,6 +21,9 @@ tools:
     mode: manage
   - name: ghostty
     mode: manage
+  # macOS only. Uncomment to install the Markdown Quick Look extension.
+  # - name: qlmarkdown
+  #   mode: manage
   - name: shell
     mode: configure
   # Docker Desktop on macOS; Engine, containerd, runc, iptables on Linux.

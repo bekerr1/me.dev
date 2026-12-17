@@ -9,6 +9,13 @@ return {
   build = ":TSUpdate",
   event = { "BufReadPost", "BufNewFile" },
   main = "nvim-treesitter.configs",
+  init = function()
+    if vim.fn.has("nvim-0.13") == 1 then
+      -- The legacy Markdown directive expects a node, while 0.13 passes a list of nodes.
+      local query = vim.fn.readfile(vim.env.VIMRUNTIME .. "/queries/markdown/injections.scm")
+      vim.treesitter.query.set("markdown", "injections", table.concat(query, "\n"))
+    end
+  end,
   opts = {
     ensure_installed = vim.g.me_manage_plugins and {
       "bash", "c", "cpp", "css", "diff", "dockerfile", "go", "gomod",

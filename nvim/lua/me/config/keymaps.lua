@@ -32,6 +32,29 @@ map("n", "ss", "<cmd>w<cr>", { desc = "Save" })
 map("n", "QQ", "<cmd>q<cr>", { desc = "Quit" })
 map("n", "<Esc>", "<cmd>nohlsearch<cr>", { desc = "Clear search highlight" })
 
+if vim.fn.has("mac") == 1 then
+  map("n", "<leader>p", function()
+    local path = vim.api.nvim_buf_get_name(0)
+    local filetype = vim.bo.filetype
+    if filetype == "NvimTree" then
+      local node = require("nvim-tree.api").tree.get_node_under_cursor()
+      path = node and node.absolute_path or ""
+      filetype = vim.filetype.match({ filename = path })
+    end
+    if filetype ~= "markdown" or vim.fn.filereadable(path) ~= 1 then
+      vim.notify("Select a saved Markdown file to preview", vim.log.levels.WARN)
+      return
+    end
+
+    local command = { "/usr/bin/open", "-n", "-b", "com.apple.quicklook.qlmanage", "--args", "-p", path }
+    vim.system(command, {}, vim.schedule_wrap(function(result)
+      if result.code ~= 0 or result.signal ~= 0 then
+        vim.notify("Quick Look could not open " .. vim.fn.fnamemodify(path, ":t"), vim.log.levels.ERROR)
+      end
+    end))
+  end, { desc = "Quick Look Markdown file" })
+end
+
 -- --- windows --------------------------------------------------------------
 map("n", "<C-h>", "<C-w>h")
 map("n", "<C-j>", "<C-w>j")

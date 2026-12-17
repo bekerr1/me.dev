@@ -61,6 +61,16 @@ Normal mode to resume the last Telescope picker with its search and selection
 intact. Press `Space s` for a fresh Git Status picker. When done, leave the
 picker with `Esc` and run `:qa` to close the tab.
 
+## Previewing Markdown
+
+On macOS, the managed `qlmarkdown` tool installs a renderer for Quick Look.
+Open QLMarkdown once after installation to register its extension. In a Rex
+shell, run `printf '%s\n' "$PWD/README.md"`, hover over the path, and press
+`Cmd-Y` to preview it.
+
+In Neovim, `Space p` opens the selected Markdown file in a foreground macOS
+Quick Look window. See the [Neovim Markdown shortcuts](../docs/keybindings.md#markdown).
+
 ## Editing and reloading
 
 The source files live in this repository's `rex/` directory. On this machine,

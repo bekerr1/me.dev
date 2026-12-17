@@ -76,7 +76,7 @@ pkg_install() {
       fi
       for p in "${missing[@]}"; do
         case "$p" in
-          ghostty|docker-desktop|cursor) run env HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_NO_INSTALL_CLEANUP=1 brew install --cask "$p" ;;
+          ghostty|docker-desktop|cursor|qlmarkdown) run env HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_NO_INSTALL_CLEANUP=1 brew install --cask "$p" ;;
           *)       run env HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_NO_INSTALL_CLEANUP=1 brew install "$p" ;;
         esac && ok "$p"
       done

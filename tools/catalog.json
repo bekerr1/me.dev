@@ -42,6 +42,12 @@
     "module": "packages"
   },
   {
+    "name": "qlmarkdown",
+    "command": null,
+    "provider": "system",
+    "module": "packages"
+  },
+  {
     "name": "shell",
     "command": "bash",
     "provider": "config",
