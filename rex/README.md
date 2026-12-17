@@ -3,6 +3,8 @@
 Press `Ctrl-e`, release it, then press the next key. Uppercase letters mean
 Shift plus that letter.
 
+See [Rex workflow ideas](WORKFLOWS.md) for experiments and ways to compare them.
+
 | Sequence | Action |
 | --- | --- |
 | `Ctrl-e h` | Focus the pane to the left |
