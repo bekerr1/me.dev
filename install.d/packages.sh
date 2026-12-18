@@ -1,6 +1,6 @@
 # Install only selected system tools. Existing commands/apps satisfy selection.
 system_specs=(curl git tmux neovim:nvim ripgrep:rg fzf ghostty node:npx gh cursor)
-[[ $(os_name) != macos ]] || system_specs+=(cmake ninja gcc llvm:clangd qlmarkdown)
+[[ $(os_name) != macos ]] || system_specs+=(cmake ninja gcc llvm:clangd qlmarkdown python@3.13:python3.13)
 for spec in "${system_specs[@]}"; do
   name="${spec%%:*}"
   [[ $name != llvm ]] || name=clang-tools

@@ -90,7 +90,7 @@ def selection(required=False):
         entry.setdefault('mode', 'manage')
         if entry['mode'] not in ('manage', 'configure'):
             raise ValueError(f'{name}: mode must be manage or configure')
-        if name == 'qlmarkdown' and sys.platform != 'darwin':
+        if name in ('qlmarkdown', 'python@3.13') and sys.platform != 'darwin':
             raise ValueError(f'{name}: available only on macOS')
         tool = BY_NAME[name]
         if tool['provider'] in ('external', 'config') and entry['mode'] != 'configure':

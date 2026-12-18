@@ -154,6 +154,10 @@ Run `:checkhealth vim.lsp` to check the connection.
 | `C-x C-o` (Insert mode) | Request completion |
 | `<leader>e` | Show diagnostics for the current line |
 
+In OpenAPI YAML, put the cursor on a `$ref` line and press `gd` to jump to the
+referenced key in the same file or another local YAML file. Press `Ctrl-o`
+to jump back. The managed `neovim-plugins` bundle supplies this language server.
+
 ### Git (`<leader>g`)
 
 | Key | Action |

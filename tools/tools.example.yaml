@@ -24,6 +24,9 @@ tools:
   # macOS only. Uncomment to install the Markdown Quick Look extension.
   # - name: qlmarkdown
   #   mode: manage
+  # macOS only. Uncomment if OpenAPI navigation needs a newer Python.
+  # - name: python@3.13
+  #   mode: manage
   - name: shell
     mode: configure
   # Docker Desktop on macOS; Engine, containerd, runc, iptables on Linux.
@@ -87,7 +90,7 @@ tools:
   - name: tmux-continuum
     mode: manage
   # requires: neovim
-  # includes: lazy.nvim, kanagawa.nvim, lualine.nvim, nvim-tree.lua, nvim-treesitter, telescope.nvim, gitsigns.nvim, nvim-autopairs, indentmini.nvim, nvim-web-devicons, plenary.nvim, telescope-fzf-native.nvim, Treesitter parsers
+  # includes: lazy.nvim, kanagawa.nvim, lualine.nvim, nvim-tree.lua, nvim-treesitter, lsp-openapi, telescope.nvim, gitsigns.nvim, nvim-autopairs, indentmini.nvim, nvim-web-devicons, plenary.nvim, telescope-fzf-native.nvim, Treesitter parsers
   - name: neovim-plugins
     mode: manage
   # requires: cursor

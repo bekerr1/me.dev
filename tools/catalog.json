@@ -48,6 +48,12 @@
     "module": "packages"
   },
   {
+    "name": "python@3.13",
+    "command": "python3.13",
+    "provider": "system",
+    "module": "packages"
+  },
+  {
     "name": "shell",
     "command": "bash",
     "provider": "config",
@@ -314,6 +320,7 @@
       "lualine.nvim",
       "nvim-tree.lua",
       "nvim-treesitter",
+      "lsp-openapi",
       "telescope.nvim",
       "gitsigns.nvim",
       "nvim-autopairs",

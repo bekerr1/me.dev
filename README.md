@@ -170,7 +170,14 @@ Delete unwanted cloud tool entries from `tools.local.yaml`. `--minimal` and
 Terminal Neovim 0.11 or newer attaches to `gopls` when it is installed. Select
 `go` and `gopls` in `tools.local.yaml` to manage them with the installer. Run
 `:checkhealth vim.lsp` in Neovim to see which servers are enabled and attached.
-Server configs live in `nvim/lsp/` and are enabled in `nvim/lua/me/config/lsp.lua`.
+The Go server config lives in `nvim/lsp/` and is enabled in
+`nvim/lua/me/config/lsp.lua`.
+
+The `neovim-plugins` bundle includes `lsp-openapi` for Neovim 0.11 or newer.
+It uses Python 3.10 or newer to follow local `$ref` links in OpenAPI YAML.
+On macOS, select `python@3.13` if your `python3` is older. Run
+`./bin/me install --only packages,nvim` to install the selected runtime and
+missing Neovim plugins.
 See [language server keys](docs/keybindings.md#language-servers).
 
 ## Languages in Cursor
