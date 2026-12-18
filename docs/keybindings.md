@@ -113,6 +113,14 @@ config change without disturbing the session you are working in.
 The bar at the top shows open files by buffer position and highlights the
 current file. Use `gt` and `gT` to switch actual Neovim tab pages.
 
+### Codex file references in Rex
+
+Press `Space c` on a saved file to add a reference like `internal/auth.go:27`
+to the Codex draft in the same Rex tab. Select lines in Visual mode and press
+`Space c` for a range such as `internal/auth.go:27-46`. Paths are relative to
+Codex's working directory when possible. Neovim keeps focus while Codex
+holds the draft for you to review and submit.
+
 ### Markdown
 
 Press `Space m` in Normal mode to toggle rendered Markdown in the current

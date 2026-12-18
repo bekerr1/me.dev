@@ -68,3 +68,36 @@ end, { desc = "Line diagnostics" })
 
 -- --- terminal -------------------------------------------------------------
 map("t", "<Esc><Esc>", [[<C-\><C-n>]], { desc = "Leave terminal mode" })
+
+if vim.env.REX_BLOCK and vim.env.REX_BLOCK ~= "" then
+  map({ "n", "x" }, "<leader>c", function()
+    local path = vim.api.nvim_buf_get_name(0)
+    if vim.bo.buftype ~= "" or vim.bo.modified or vim.fn.filereadable(path) ~= 1 then
+      vim.notify("Save the file before sharing a line reference", vim.log.levels.WARN)
+      return
+    end
+
+    local line = vim.fn.line(".")
+    local anchor = vim.fn.mode() == "n" and line or vim.fn.line("v")
+    local first, last = math.min(line, anchor), math.max(line, anchor)
+    local reference = path .. ":" .. first
+    if last ~= first then reference = reference .. "-" .. last end
+
+    local rex = vim.env.REX_BIN_DIR and vim.fn.exepath(vim.env.REX_BIN_DIR .. "/rex") or ""
+    if rex == "" then rex = vim.fn.exepath("rex") end
+    if rex == "" then
+      vim.notify("Rex CLI is unavailable", vim.log.levels.ERROR)
+      return
+    end
+    vim.system({ rex, "--autostart=false", "do", "-s", vim.env.REX_BLOCK, "-b", vim.env.REX_BLOCK,
+      "draft_code_reference", "--args", vim.json.encode({ reference = reference }),
+    }, { text = true }, vim.schedule_wrap(function(result)
+      if result.code == 0 then
+        vim.notify("Added file reference to the Codex draft")
+      else
+        local message = vim.trim(result.stderr or "")
+        vim.notify(message ~= "" and message or "Could not add the file reference to Codex", vim.log.levels.ERROR)
+      end
+    end))
+  end, { desc = "Add file reference to Codex draft" })
+end

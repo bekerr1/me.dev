@@ -114,6 +114,57 @@ rex.action{
 }
 rex.bind("ctrl+e>shift+n", "open_coding_tab")
 
+rex.action{
+  name = "draft_code_reference",
+  title = "Add File Reference to Codex Draft",
+  args = { reference = "string" },
+  run = function(ctx, args)
+    if not ctx.session_id or not ctx.block_id then error("Open a file in a Rex terminal first", 0) end
+    if args.reference == "" or args.reference:find("%c") then
+      error("Expected a single-line file reference", 0)
+    end
+    local view, list_err = rex.call("session.list_blocks", { session_id = ctx.session_id })
+    if not view then error(list_err, 0) end
+
+    local window_id
+    for _, block in ipairs(view.blocks) do
+      if block.block_id == ctx.block_id then
+        window_id = block.window_id
+        break
+      end
+    end
+    if not window_id then error("Open a file in a Rex tab first", 0) end
+
+    local target, cwd
+    local terminal = "com.superlogical.terminal"
+    for _, block in ipairs(view.blocks) do
+      if block.window_id == window_id and block.block_id ~= ctx.block_id and block.creator_name == terminal then
+        local process = rex.block.call(terminal, "process", { block_id = block.block_id })
+        local foreground = process and process.foreground
+        local name = foreground and foreground.name or ""
+        if name == "codex" or name:match("^codex%-") then
+          if target then error("More than one Codex pane is running in this tab", 0) end
+          target, cwd = block.block_id, foreground.cwd
+        end
+      end
+    end
+    if not target then error("Start Codex in another pane of this Rex tab", 0) end
+
+    local reference = args.reference
+    local prefix = cwd and cwd:gsub("/+$", "") .. "/"
+    if prefix and reference:sub(1, #prefix) == prefix then
+      reference = reference:sub(#prefix + 1)
+    end
+    local _, paste_err = rex.call("block.event", {
+      session_id = ctx.session_id,
+      block_id = target,
+      event = { type = "paste", payload = { text = " " .. reference .. " " } },
+    })
+    if paste_err then error(paste_err, 0) end
+    return { reference = reference }
+  end,
+}
+
 local function git_output(cwd, command)
   local result, err = rex.exec(command, { cwd = cwd })
   if not result then error(err, 0) end
