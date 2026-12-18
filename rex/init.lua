@@ -139,19 +139,35 @@ rex.action{
     local terminal = "com.superlogical.terminal"
     for _, block in ipairs(view.blocks) do
       if block.window_id == window_id and block.block_id ~= ctx.block_id and block.creator_name == terminal then
-        local process = rex.block.call(terminal, "process", { block_id = block.block_id })
+        local pane = { block_id = block.block_id }
+        local process = rex.block.call(terminal, "process", pane)
         local foreground = process and process.foreground
         local name = foreground and foreground.name or ""
-        if name == "codex" or name:match("^codex%-") then
+        local codex_process = name == "codex" or name:match("^codex%-")
+        local is_codex = codex_process
+        if name == "login" or name == "" then
+          -- Rex can report the login wrapper while Codex owns the terminal.
+          local modes = rex.block.call(terminal, "modes", pane)
+          if modes and modes.screen == "alternate" then
+            local status = rex.block.call(terminal, "program_status", pane)
+            for _, record in ipairs(status and status.records or {}) do
+              if record.app == "codex" then
+                is_codex = true
+                break
+              end
+            end
+          end
+        end
+        if is_codex then
           if target then error("More than one Codex pane is running in this tab", 0) end
-          target, cwd = block.block_id, foreground.cwd
+          target, cwd = block.block_id, codex_process and foreground.cwd
         end
       end
     end
     if not target then error("Start Codex in another pane of this Rex tab", 0) end
 
     local reference = args.reference
-    local prefix = cwd and cwd:gsub("/+$", "") .. "/"
+    local prefix = cwd and cwd ~= "" and cwd:gsub("/+$", "") .. "/"
     if prefix and reference:sub(1, #prefix) == prefix then
       reference = reference:sub(#prefix + 1)
     end

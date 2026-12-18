@@ -117,9 +117,11 @@ current file. Use `gt` and `gT` to switch actual Neovim tab pages.
 
 Press `Space c` on a saved file to add a reference like `internal/auth.go:27`
 to the Codex draft in the same Rex tab. Select lines in Visual mode and press
-`Space c` for a range such as `internal/auth.go:27-46`. Paths are relative to
-Codex's working directory when possible. Neovim keeps focus while Codex
-holds the draft for you to review and submit.
+`Space c` for a range such as `internal/auth.go:27-46`. Rex can also find Codex
+from its activity report when a login wrapper hides the process name. In that
+case it uses the absolute path. When Rex sees the Codex process directly, it
+uses a path relative to Codex's working directory when possible. Neovim keeps
+focus while Codex holds the draft for you to review and submit.
 
 ### Markdown
 
