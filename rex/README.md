@@ -1,7 +1,7 @@
 # Rex keybindings
 
-Press `Ctrl-e`, release it, then press the next key. Uppercase letters mean
-Shift plus that letter.
+Press `Ctrl-e`, then press the next key shown. Uppercase letters mean Shift
+plus that letter.
 
 See [Rex workflow ideas](WORKFLOWS.md) for experiments and ways to compare them.
 
@@ -17,18 +17,20 @@ See [Rex workflow ideas](WORKFLOWS.md) for experiments and ways to compare them.
 | `Ctrl-e L` | Move the current pane right |
 | `Ctrl-e n` | Go to the next tab |
 | `Ctrl-e p` | Go to the previous tab |
+| `Ctrl-e Ctrl-e` | Switch to the last tab you used |
 | `Ctrl-e 1` through `Ctrl-e 9` | Jump to that tab position in the current session |
 | `Ctrl-e N` | Open a Code tab with Neovim and Codex |
 | `Ctrl-e g` | Pick a Git worktree and open its Code tab |
 | `Ctrl-e w` | Enter resize mode |
 | `Ctrl-e d` | Open Telescope Git Status in a Review tab |
-| `Ctrl-e e` | Send a literal `Ctrl-e` to the terminal |
 
 In resize mode, press the arrow keys as many times as needed to move the split
 divider. Each press moves it by 5% of the split. Other keys are ignored until
 you press `Esc` to return to typing.
 
 Tab numbers follow the current order from left to right, starting at 1.
+Hold Ctrl and tap `e` twice to swap between the two most recently used tabs,
+including tabs in different Rex sessions.
 
 `Ctrl-e m` is not bound.
 

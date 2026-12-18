@@ -19,6 +19,30 @@ for index = 1, 9 do
   rex.bind("ctrl+e>" .. index, "client.tab.goto", { index = index })
 end
 
+rex.action{
+  name = "last_used_tab",
+  title = "Go to Last Used Tab",
+  run = function(ctx)
+    if not ctx.session_id or not ctx.block_id then return end
+    local current, describe_err = rex.call("session.describe_block", {
+      session_id = ctx.session_id,
+      block_id = ctx.block_id,
+    })
+    if not current then error(describe_err, 0) end
+    if not current.block.window_id then return end
+
+    local target, history_err = rex.call("focus_history.reverse", {
+      not_window_id = current.block.window_id,
+    })
+    if not target then error(history_err, 0) end
+    if target.reversed and (ctx.origin == "key" or ctx.origin == "palette") then
+      rex.client.queue("session.select", { session_id = target.session_id, window_id = target.window_id })
+    end
+    return target
+  end,
+}
+rex.bind("ctrl+e>ctrl+e", "last_used_tab")
+
 -- Ctrl-e w enters resize mode. Repeat the arrows until Escape.
 rex.mode("resize", { exclusive = true })
 rex.bind("ctrl+e>w", "client.mode.enter", { name = "resize" })
@@ -196,6 +220,3 @@ rex.action{
   end,
 }
 rex.bind("ctrl+e>d", "review_git_changes")
-
--- Send a literal Ctrl-e to the terminal.
-rex.bind("ctrl+e>e", "pane.send_key", { key = "ctrl+e" })
