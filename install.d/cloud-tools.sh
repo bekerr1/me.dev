@@ -1,5 +1,5 @@
-# Upstream Kubernetes clients in the user's bin directory and a local Docker
-# runtime managed by systemd on Linux or Docker Desktop on macOS.
+# Upstream cloud clients in the user's bin directory and a local Docker runtime
+# managed by systemd on Linux or Docker Desktop on macOS.
 
 # shellcheck disable=SC1091
 . "$ME_ROOT/tools.env"
@@ -114,6 +114,44 @@ install_cloud_cli() {
   fi
 }
 
+install_aws_cli() {
+  local version="${1#v}" root="$HOME/.local/share/me/awscli" bin="$HOME/.local/bin" tmp
+  local args=()
+  if [[ $version != latest ]]; then
+    if [[ ! $version =~ ^2\.[0-9]+\.[0-9]+$ ]]; then
+      warn "awscli: expected an AWS CLI v2 release (2.x.y) or latest"
+      return 1
+    fi
+    args=(--version "$version")
+  fi
+
+  if [[ $ME_DRY_RUN == 1 ]]; then
+    ok "dry run: would install AWS CLI $version with the official AWS installer -> $(prettify "$bin/aws")"
+    return 0
+  fi
+
+  # Keep AWS's output links private until installation succeeds. The public
+  # links use me.dev's backup handling for any existing files in ~/.local/bin.
+  if ! (
+    tmp=$(mktemp -d) || exit 1
+    trap 'rm -rf "$tmp"' EXIT
+    curl -fsSL https://awscli.amazonaws.com/v2/install.sh -o "$tmp/install.sh" &&
+      XDG_DATA_HOME="$root" XDG_BIN_HOME="$root/bin" bash "$tmp/install.sh" ${args[@]+"${args[@]}"}
+  ); then
+    warn "awscli: the official AWS installer failed"
+    return 1
+  fi
+
+  if [[ ! -x $root/bin/aws || ! -x $root/bin/aws_completer ]]; then
+    warn "awscli: the installer did not provide aws and aws_completer"
+    return 1
+  fi
+  own "$root"
+  link "$root/bin/aws" "$bin/aws"
+  link "$root/bin/aws_completer" "$bin/aws_completer"
+  [[ $root/bin/aws -ef $bin/aws && $root/bin/aws_completer -ef $bin/aws_completer ]]
+}
+
 cloud_platform="$cloud_os-$cloud_arch"
 
 cloud_failed=0
@@ -142,4 +180,10 @@ for name in kubectl helm kind; do
     install_cloud_cli "$name" "$(tool_version "$name" "$version")" || cloud_failed=1
   fi
 done
+if tool_selected awscli; then
+  tool_group awscli
+  if tool_install awscli; then
+    install_aws_cli "$(tool_version awscli "$AWSCLI_VERSION")" || cloud_failed=1
+  fi
+fi
 return "$cloud_failed"

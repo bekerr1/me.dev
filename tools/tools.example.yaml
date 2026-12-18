@@ -35,6 +35,9 @@ tools:
     mode: manage
   - name: kind
     mode: manage
+  # AWS CLI v2 from the official AWS installer.
+  - name: awscli
+    mode: manage
   - name: pixi
     mode: manage
   # includes: gofmt

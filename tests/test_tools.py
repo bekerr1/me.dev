@@ -111,6 +111,40 @@ class ToolsTest(unittest.TestCase):
         self.assertFalse((self.home / '.config/me').exists())
         self.assertFalse(self.log.exists())
 
+    def test_awscli_installs_through_aws_script_and_reuses_existing_binary(self):
+        self.stub('gpg', 'exit 0')
+        self.stub('unzip', 'exit 0')
+        self.stub('curl', '''[ "$2" = https://awscli.amazonaws.com/v2/install.sh ] || exit 99
+[ "$3" = -o ] || exit 99
+cat > "$4" <<'INSTALLER'
+set -eu
+[ "$1 $2" = "--version 2.34.1" ]
+[ "$XDG_DATA_HOME" = "$HOME/.local/share/me/awscli" ]
+[ "$XDG_BIN_HOME" = "$XDG_DATA_HOME/bin" ]
+echo aws-install >> "$HOME/calls"
+mkdir -p "$XDG_BIN_HOME"
+printf '#!/bin/sh\\necho aws-cli/2.34.1\\n' > "$XDG_BIN_HOME/aws"
+printf '#!/bin/sh\\nexit 0\\n' > "$XDG_BIN_HOME/aws_completer"
+chmod +x "$XDG_BIN_HOME/aws" "$XDG_BIN_HOME/aws_completer"
+INSTALLER''')
+        self.spec('tools:\n  - name: awscli\n    version: "2.34.1"\n')
+        args = ('/bin/bash', 'install.sh', '--only', 'cloud-tools')
+        result = self.run_cmd(*args, '--dry-run')
+        self.assertIn('would install AWS CLI 2.34.1', result.stdout)
+        self.assertFalse(self.log.exists())
+
+        self.run_cmd(*args)
+        for name in ('aws', 'aws_completer'):
+            self.assertEqual((self.home / '.local/bin' / name).resolve(),
+                             (self.home / '.local/share/me/awscli/bin' / name).resolve())
+        state = json.loads((self.home / '.config/me/state/tools.json').read_text())
+        self.assertEqual(state['tools']['awscli']['version'], '2.34.1')
+        self.assertEqual(state['tools']['awscli']['origin'], 'installed-by-me')
+
+        self.spec('tools:\n  - name: awscli\n')
+        self.run_cmd(*args)
+        self.assertEqual(self.log.read_text().splitlines(), ['aws-install'])
+
     def test_no_net_preserves_pin_and_reports_actual_version(self):
         self.stub('kubectl', 'echo "Client Version: v1.20.0"')
         self.spec('tools:\n  - name: kubectl\n    version: "v1.37.0"\n')

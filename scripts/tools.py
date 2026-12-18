@@ -100,8 +100,8 @@ def selection(required=False):
                 raise ValueError(f'{name}: invalid version or Git ref')
             if entry['mode'] != 'manage' or tool['provider'] in ('system', 'config', 'external', 'lazy') or (name == 'docker' and sys.platform == 'darwin'):
                 raise ValueError(f'{name}: explicit versions are unsupported for this mode/provider')
-            if entry['version'] == 'latest' and name not in ('docker', 'kubectl', 'helm', 'kind'):
-                raise ValueError(f'{name}: latest is currently supported only for Docker Engine, kubectl, helm, and kind')
+            if entry['version'] == 'latest' and name not in ('docker', 'kubectl', 'helm', 'kind', 'awscli'):
+                raise ValueError(f'{name}: latest is supported for Docker Engine, kubectl, helm, kind, and awscli')
         result[name] = entry
     # Dependencies must be visible in the file; never silently expand the list.
     for name, entry in result.items():
@@ -290,6 +290,10 @@ def main():
             if tool['provider'] in ('release', 'docker') and not shutil.which('curl'):
                 if 'curl' not in wanted or wanted['curl']['mode'] != 'manage' or 'packages' not in modules:
                     problems.append(f'{name}: curl is required; install it or select it')
+            if name == 'awscli' and sys.platform.startswith('linux'):
+                missing = [cmd for cmd in ('unzip', 'gpg') if not shutil.which(cmd)]
+                if missing:
+                    problems.append(f'{name}: install {", ".join(missing)} for the official Linux installer')
         if problems:
             raise ValueError('missing prerequisites:\n  ' + '\n  '.join(problems))
         return 0

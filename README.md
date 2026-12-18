@@ -153,6 +153,15 @@ tools:
 Then run `me plan` followed by `me install`. Linux Docker Engine also supports
 explicit versions and `latest`; Docker Desktop updates through its own manager.
 
+Select `awscli` in `tools.local.yaml` to install AWS CLI v2 through the
+[official AWS install script](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html).
+Run `./bin/me plan --only cloud-tools` to preview the selected cloud tools, then
+`./bin/me install --only cloud-tools` to install them. AWS CLI uses its
+user-local installation on macOS and Linux, with `aws` and `aws_completer`
+linked into `~/.local/bin`. Linux needs `unzip` and `gpg` for the installer.
+An existing `aws` is reused by default. Set `version: latest` or an exact
+`2.x.y` release to request an update. AWS's script supports upgrades.
+
 Delete unwanted cloud tool entries from `tools.local.yaml`. `--minimal` and
 `--no-net` also skip their installation.
 

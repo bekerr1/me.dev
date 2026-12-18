@@ -86,6 +86,14 @@
     "pin": "KIND_VERSION"
   },
   {
+    "name": "awscli",
+    "command": "aws",
+    "provider": "release",
+    "module": "cloud-tools",
+    "pin": "AWSCLI_VERSION",
+    "includes": ["aws_completer"]
+  },
+  {
     "name": "pixi",
     "command": "pixi",
     "provider": "release",

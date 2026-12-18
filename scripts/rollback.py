@@ -75,6 +75,7 @@ def targets(wanted):
         'pi': ['.pi/agent/AGENTS.md', '.local/share/pi'],
         'pixi': ['.pixi'],
         'go': ['.local/share/me/go', '.local/bin/gofmt'],
+        'awscli': ['.local/share/me/awscli', '.local/bin/aws_completer'],
         'firstmate': ['.local/share/firstmate'],
         'no-mistakes': ['.no-mistakes'],
         'treehouse': ['.treehouse'],
