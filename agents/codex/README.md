@@ -13,6 +13,14 @@ What this repo *does* manage:
   Edit that file to change the CLI model, approval settings, or `me-dev`
   permissions. Its workspace paths are specific to Brendan's checkout.
 
+`~/.codex/hooks.json` is shared with other tools, so it is not linked either. To load
+bubble project context, append this group to its `SessionStart` list, then trust it
+with `/hooks` in Codex:
+
+```json
+{"hooks": [{"type": "command", "command": "~/.config/me/root/agents/hooks/session-start codex", "timeout": 15}]}
+```
+
 The Bash aliases `cx` and `cxr` select the `brendank` profile when it is
 installed. Use `cx` to start Codex and `cxr` to resume the last session. In a
 script, use `codex --profile brendank` explicitly. The desktop app reads its

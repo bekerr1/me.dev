@@ -1,4 +1,4 @@
-@$HOME/.config/me/AGENTS.md
+@~/.config/me/AGENTS.md
 
 # Claude Code specifics
 

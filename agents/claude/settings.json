@@ -3,5 +3,18 @@
   "model": "opus",
   "effortLevel": "high",
   "tui": "fullscreen",
-  "theme": "dark"
+  "theme": "dark",
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "~/.config/me/root/agents/hooks/session-start claude",
+            "timeout": 15
+          }
+        ]
+      }
+    ]
+  }
 }

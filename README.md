@@ -295,6 +295,12 @@ installer symlinks it into every harness:
 
 Edit `agents/AGENTS.md` and run `me sync`. Never edit the copies.
 
+`agents/hooks/session-start` is a `SessionStart` hook for Claude Code and Codex. When
+a session's Git remote or directory is listed in a bubble's
+`.agents/session-projects.json`, it loads that project's summary and appends the
+session ID and transcript path to the bubble's `.agents/sessions.jsonl`. Other
+sessions are unaffected.
+
 Third-party tooling has default versions in `tools.env`. `me pins` reports
 upstream changes. To update an existing installation, request its version in
 `tools.local.yaml` and rerun `me install`.
