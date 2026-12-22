@@ -295,11 +295,31 @@ installer symlinks it into every harness:
 
 Edit `agents/AGENTS.md` and run `me sync`. Never edit the copies.
 
+Personal preferences live in one profile per harness, layered over the default
+settings that each tool rewrites itself:
+
+| Harness | Profile | Loaded by |
+| --- | --- | --- |
+| Claude Code | `~/.claude/brendank.settings.json` | `cc`, `ccc`, `ccr` |
+| Codex | `~/.codex/brendank.config.toml` | `cx`, `cxr` |
+
 `agents/hooks/session-start` is a `SessionStart` hook for Claude Code and Codex. When
-a session's Git remote or directory is listed in a bubble's
-`.agents/session-projects.json`, it loads that project's summary and appends the
-session ID and transcript path to the bubble's `.agents/sessions.jsonl`. Other
-sessions are unaffected.
+a session's Git remote or directory is listed in `~/.config/me/session-projects.json`,
+it loads the matching bubble project summaries and appends the session ID and
+transcript path to `~/.config/me/sessions.jsonl`. Other sessions are unaffected.
+Neither file is tracked. The mapping is grouped by bubble:
+
+```json
+{"my-bubble": {"gitlab.example.com/group/repo": ["project-slug"], "~/some/dir": ["project-slug"]}}
+```
+
+Register the hook in the default settings so it runs without a profile. Append this
+group to `hooks.SessionStart` in `~/.claude/settings.json`, and the same with `codex`
+as the argument in `~/.codex/hooks.json`:
+
+```json
+{"hooks": [{"type": "command", "command": "~/.config/me/root/agents/hooks/session-start claude", "timeout": 15}]}
+```
 
 Third-party tooling has default versions in `tools.env`. `me pins` reports
 upstream changes. To update an existing installation, request its version in

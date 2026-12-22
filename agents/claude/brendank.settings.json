@@ -1,0 +1,15 @@
+{
+  "includeCoAuthoredBy": false,
+  "model": "opus",
+  "effortLevel": "high",
+  "tui": "fullscreen",
+  "theme": "dark-ansi",
+  "permissions": {
+    "defaultMode": "auto",
+    "allow": [
+      "Read(~/Downloads/**)",
+      "WebFetch(domain:developers.openai.com)",
+      "WebFetch(domain:learn.chatgpt.com)"
+    ]
+  }
+}

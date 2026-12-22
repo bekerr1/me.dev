@@ -11,7 +11,7 @@ for harness in claude codex pi cursor; do
       ;;
     claude)
       link "$ME_ROOT/agents/claude/CLAUDE.md" "$HOME/.claude/CLAUDE.md"
-      link "$ME_ROOT/agents/claude/settings.json" "$HOME/.claude/settings.json"
+      link "$ME_ROOT/agents/claude/brendank.settings.json" "$HOME/.claude/brendank.settings.json"
       ;;
     pi) link "$ME_ROOT/agents/AGENTS.md" "$HOME/.pi/agent/AGENTS.md" ;;
     cursor)

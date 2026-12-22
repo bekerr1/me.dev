@@ -71,7 +71,7 @@ def targets(wanted):
         'ghostty': ['.config/ghostty/config.ghostty'],
         'cursor': ['Library/Application Support/Cursor/User/settings.json', '.cursor/rules', '.cursor/extensions'],
         'codex': ['.codex/AGENTS.md', '.codex/brendank.config.toml'],
-        'claude': ['.claude/CLAUDE.md', '.claude/settings.json'],
+        'claude': ['.claude/CLAUDE.md', '.claude/brendank.settings.json'],
         'pi': ['.pi/agent/AGENTS.md', '.local/share/pi'],
         'pixi': ['.pixi'],
         'go': ['.local/share/me/go', '.local/bin/gofmt'],

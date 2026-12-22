@@ -4,6 +4,11 @@
 alias cc='claude'
 alias ccc='claude --continue'
 alias ccr='claude --resume'
+if [[ -r "$HOME/.claude/brendank.settings.json" ]]; then
+  alias cc='claude --settings ~/.claude/brendank.settings.json'
+  alias ccc='claude --settings ~/.claude/brendank.settings.json --continue'
+  alias ccr='claude --settings ~/.claude/brendank.settings.json --resume'
+fi
 alias cx='codex'
 alias cxr='codex resume --last'
 if [[ -r "${CODEX_HOME:-$HOME/.codex}/brendank.config.toml" ]]; then

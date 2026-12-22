@@ -3,9 +3,9 @@
 
 Usage: session-start <harness>, with the hook's JSON input on stdin.
 
-Each bubble opts in with .agents/session-projects.json, which maps a Git remote
-("host/group/repo") or a directory ("~/path") to a list of project slugs.
-Matching sessions are appended to that bubble's .agents/sessions.jsonl.
+~/.config/me/session-projects.json groups mappings by bubble. Each one maps a Git
+remote ("host/group/repo") or a directory ("~/path") to a list of project slugs.
+Matching sessions are appended to ~/.config/me/sessions.jsonl.
 """
 
 from datetime import datetime
@@ -14,6 +14,8 @@ from pathlib import Path
 import re
 import subprocess
 import sys
+
+STATE = Path.home() / ".config/me"
 
 
 def git(cwd: str, *args: str) -> str:
@@ -48,14 +50,17 @@ def describe(bubble: Path, slug: str) -> str:
 
 
 def main() -> None:
+    config = STATE / "session-projects.json"
+    if not config.is_file():
+        return
     event = json.load(sys.stdin)
     cwd = Path(event["cwd"]).resolve()
     remote = normalize(git(str(cwd), "remote", "get-url", "origin"))
     sections = []
-    for config in sorted((Path.home() / ".bubbles").glob("*/.agents/session-projects.json")):
-        bubble = config.parents[1]
+    for name, mapping in json.loads(config.read_text()).items():
+        bubble = Path.home() / ".bubbles" / name
         slugs = []
-        for key, projects in json.loads(config.read_text()).items():
+        for key, projects in mapping.items():
             if matches(key, remote, cwd):
                 slugs += [slug for slug in projects if slug not in slugs]
         if not slugs:
@@ -65,12 +70,13 @@ def main() -> None:
             "harness": sys.argv[1],
             "session_id": event["session_id"],
             "source": event.get("source"),
+            "bubble": name,
             "projects": slugs,
             "cwd": str(cwd),
             "branch": git(str(cwd), "branch", "--show-current"),
             "transcript_path": event.get("transcript_path"),
         }
-        with (config.parent / "sessions.jsonl").open("a") as file:
+        with (STATE / "sessions.jsonl").open("a") as file:
             file.write(json.dumps(record) + "\n")
         sections += [describe(bubble, slug) for slug in slugs
                      if (bubble / "projects" / slug / "index.md").is_file()]
