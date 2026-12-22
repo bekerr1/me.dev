@@ -5,9 +5,12 @@ alias cc='claude'
 alias ccc='claude --continue'
 alias ccr='claude --resume'
 if [[ -r "$HOME/.claude/brendank.settings.json" ]]; then
-  alias cc='claude --settings ~/.claude/brendank.settings.json'
-  alias ccc='claude --settings ~/.claude/brendank.settings.json --continue'
-  alias ccr='claude --settings ~/.claude/brendank.settings.json --resume'
+  # Managed settings can override the profile's model and effort, so pass them as flags.
+  _cc='claude --settings ~/.claude/brendank.settings.json --model opus --effort high'
+  alias cc="$_cc"
+  alias ccc="$_cc --continue"
+  alias ccr="$_cc --resume"
+  unset _cc
 fi
 alias cx='codex'
 alias cxr='codex resume --last'
