@@ -28,6 +28,23 @@ map("v", "p", '"0p', { desc = "Paste the last yank, not the last delete" })
 -- --- files ----------------------------------------------------------------
 map("n", "H", "<cmd>bprevious<cr>", { desc = "Previous open file" })
 map("n", "L", "<cmd>bnext<cr>", { desc = "Next open file" })
+map("n", "X", function()
+  local closing = vim.api.nvim_get_current_buf()
+  if not vim.bo[closing].buflisted or vim.bo[closing].buftype ~= "" then return end
+  if vim.bo[closing].modified then
+    vim.notify("Save the file before closing it", vim.log.levels.WARN)
+    return
+  end
+
+  -- Switch buffers before deleting so the editor splits stay open.
+  vim.cmd.bprevious()
+  local replacement = vim.api.nvim_get_current_buf()
+  if replacement == closing then replacement = vim.api.nvim_create_buf(true, false) end
+  for _, win in ipairs(vim.fn.win_findbuf(closing)) do
+    vim.api.nvim_win_set_buf(win, replacement)
+  end
+  vim.cmd.bdelete(closing)
+end, { desc = "Close open file" })
 map("n", "ss", "<cmd>w<cr>", { desc = "Save" })
 map("n", "QQ", "<cmd>q<cr>", { desc = "Quit" })
 map("n", "<Esc>", "<cmd>nohlsearch<cr>", { desc = "Clear search highlight" })

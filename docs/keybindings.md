@@ -105,13 +105,18 @@ config change without disturbing the session you are working in.
 | `C-n` | Toggle the file tree, revealing the current file |
 | `H` / `L` | Previous / next open file in Normal mode |
 | `C-t` then `1`–`9` | Jump to that number in the open-file bar in Normal mode |
+| `X` | Close the current open file in Normal mode, keeping splits open |
 | `ss` | Save |
 | `QQ` | Quit |
 | `Esc` | Clear search highlight |
 | `C-h/j/k/l` | Move between splits |
 
 The bar at the top shows open files by buffer position and highlights the
-current file. Use `gt` and `gT` to switch actual Neovim tab pages.
+current file. `X` leaves unsaved changes open. Use `gt` and `gT` to switch
+actual Neovim tab pages and `:tabclose` to close one.
+
+While the file tree is open, it expands folders and selects the focused file
+under its root as you switch buffers or focus a different split.
 
 ### Codex file references in Rex
 
