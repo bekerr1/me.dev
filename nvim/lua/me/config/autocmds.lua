@@ -91,3 +91,20 @@ autocmd("FileType", {
     vim.keymap.set("n", "q", "<cmd>close<cr>", { buffer = args.buf, silent = true })
   end,
 })
+
+-- Terminal resizes can grow just one diff pane. Equalize the panes while
+-- Diffview's fixed-width file panel keeps its size.
+autocmd("User", {
+  group = augroup,
+  pattern = "DiffviewViewEnter",
+  callback = function()
+    vim.t.is_diffview = true
+    vim.cmd.wincmd("=")
+  end,
+})
+autocmd("VimResized", {
+  group = augroup,
+  callback = function()
+    if vim.t.is_diffview then vim.cmd.wincmd("=") end
+  end,
+})

@@ -23,6 +23,7 @@ See [Rex workflow ideas](WORKFLOWS.md) for experiments and ways to compare them.
 | `Ctrl-e g` | Pick a Git worktree and open its Code tab |
 | `Ctrl-e w` | Enter resize mode |
 | `Ctrl-e d` | Open Telescope Git Status in a Review tab |
+| `Ctrl-e D` | Open a branch comparison in a Diffview tab |
 
 In resize mode, press the arrow keys as many times as needed to move the split
 divider. Each press moves it by 5% of the split. Other keys are ignored until
@@ -62,6 +63,14 @@ to browse changes and `Enter` to open a file. From the file, press `Ctrl-p` in
 Normal mode to resume the last Telescope picker with its search and selection
 intact. Press `Space s` for a fresh Git Status picker. When done, leave the
 picker with `Esc` and run `:qa` to close the tab.
+
+Press `Ctrl-e D` to open a dedicated Diffview tab at the root of the current
+Git worktree. It tries `origin/HEAD`, `origin/main`, `origin/master`, `main`,
+and `master` in that order, then compares the shared ancestor to `HEAD`. If
+there is no shared ancestor, Diffview opens the working tree changes. This
+shortcut requires Diffview in Neovim. The two code panes share the available
+width when the terminal resizes, and `Ctrl-w =` balances them on demand. Run
+`:qa` to close the Rex tab when finished.
 
 ## Previewing Markdown
 

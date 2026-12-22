@@ -234,56 +234,71 @@ rex.action{
 }
 rex.bind("ctrl+e>g", "pick_git_worktree")
 
+local function open_git_review(ctx, label, command)
+  if not ctx.block_id then error("Open review from a terminal pane", 0) end
+  if ctx.server then error("Review requires a worktree on this Rex server", 0) end
+
+  local cwd, cwd_err = terminal_cwd()
+  if not cwd then error(cwd_err, 0) end
+  local root = git_output(cwd, { "git", "rev-parse", "--show-toplevel" }):gsub("\r?\n$", "")
+
+  local in_app = ctx.origin == "key" or ctx.origin == "palette"
+  local window, open_err = rex.session.new_window{
+    window_label = label,
+    focus = not in_app,
+    layout = rex.layout.block{
+      flavor = "com.superlogical.terminal.shell",
+      options = {
+        cwd = root,
+        shell = "none",
+        command = { "sh", "-c", command },
+      },
+    },
+  }
+  if not window then error(open_err, 0) end
+
+  if in_app then
+    -- Let Rex.app select the tab after it is added to the session.
+    local view, view_err = rex.session.view{}
+    if not view then error(view_err, 0) end
+    for index, tab in ipairs(view.windows) do
+      if tab.window_id == window.window_id then
+        rex.client.queue("client.tab.goto", { index = index })
+        break
+      end
+    end
+  end
+  return { window_id = window.window_id, block_ids = window.block_ids }
+end
+
 rex.action{
   name = "review_git_changes",
   title = "Review Git Changes",
   run = function(ctx)
-    if not ctx.block_id then error("Open review from a terminal pane", 0) end
-    if ctx.server then error("Review requires a worktree on this Rex server", 0) end
-
-    local cwd, cwd_err = terminal_cwd()
-    if not cwd then error(cwd_err, 0) end
-
-    local git, err = rex.exec(
-      { "git", "rev-parse", "--show-toplevel" },
-      { cwd = cwd }
-    )
-    if not git then error(err, 0) end
-    if not git.ok then error(git.stderr, 0) end
-
-    local in_app = ctx.origin == "key" or ctx.origin == "palette"
-    local window, open_err = rex.session.new_window{
-      window_label = "Review",
-      focus = not in_app,
-      layout = rex.layout.block{
-        flavor = "com.superlogical.terminal.shell",
-        options = {
-          cwd = git.stdout:gsub("\r?\n$", ""),
-          shell = "none",
-          command = { "sh", "-c", [[
-            # Rex's app environment may not include Homebrew.
-            export PATH="$PATH:/opt/homebrew/bin"
-            exec nvim -R -n \
-              '+nnoremap <C-p> <Cmd>Telescope resume<CR>' \
-              '+Telescope git_status'
-          ]] },
-        },
-      },
-    }
-    if not window then error(open_err, 0) end
-
-    if in_app then
-      -- Let Rex.app select the tab after it is added to the session.
-      local view, view_err = rex.session.view{}
-      if not view then error(view_err, 0) end
-      for index, tab in ipairs(view.windows) do
-        if tab.window_id == window.window_id then
-          rex.client.queue("client.tab.goto", { index = index })
-          break
-        end
-      end
-    end
-    return { window_id = window.window_id, block_ids = window.block_ids }
+    return open_git_review(ctx, "Review", [[
+      # Rex's app environment may not include Homebrew.
+      export PATH="$PATH:/opt/homebrew/bin"
+      exec nvim -R -n \
+        '+nnoremap <C-p> <Cmd>Telescope resume<CR>' \
+        '+Telescope git_status'
+    ]])
   end,
 }
 rex.bind("ctrl+e>d", "review_git_changes")
+
+rex.action{
+  name = "review_branch_diff",
+  title = "Review Branch Diff in Diffview",
+  run = function(ctx)
+    return open_git_review(ctx, "Diffview", [[
+      export PATH="$PATH:/opt/homebrew/bin"
+      for base in origin/HEAD origin/main origin/master main master; do
+        if git merge-base "$base" HEAD >/dev/null 2>&1; then
+          exec nvim -R -n "+DiffviewOpen ${base}...HEAD"
+        fi
+      done
+      exec nvim -R -n '+DiffviewOpen'
+    ]])
+  end,
+}
+rex.bind("ctrl+e>shift+d", "review_branch_diff")
