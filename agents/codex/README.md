@@ -13,9 +13,7 @@ What this repo *does* manage:
   Edit that file to change the CLI model, approval settings, or `me-dev`
   permissions. Its workspace paths are specific to Brendan's checkout.
 
-`~/.codex/hooks.json` is shared with other tools, so it is not linked either. The
-[main README](../../README.md#agents) shows the `session-start` entry to add. Trust it
-with `/hooks` in Codex.
+`~/.codex/hooks.json` is shared with other tools, so it is not linked either.
 
 The Bash aliases `cx` and `cxr` select the `brendank` profile when it is
 installed. Use `cx` to start Codex and `cxr` to resume the last session. In a
