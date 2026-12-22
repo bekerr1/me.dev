@@ -19,6 +19,7 @@ See [Rex workflow ideas](WORKFLOWS.md) for experiments and ways to compare them.
 | `Ctrl-e p` | Go to the previous tab |
 | `Ctrl-e Ctrl-e` | Switch to the last tab you used |
 | `Ctrl-e 1` through `Ctrl-e 9` | Jump to that tab position in the current session |
+| `Ctrl-e a` | Jump to the next pane waiting for your input |
 | `Ctrl-e N` | Open a Code tab with Neovim and Codex |
 | `Ctrl-e g` | Pick a Git worktree and open its Code tab |
 | `Ctrl-e w` | Enter resize mode |
@@ -32,6 +33,16 @@ you press `Esc` to return to typing.
 Tab numbers follow the current order from left to right, starting at 1.
 Hold Ctrl and tap `e` twice to swap between the two most recently used tabs,
 including tabs in different Rex sessions.
+
+If returning to a tab puts focus on its agent pane, press `Cmd-.` to leave
+the sidebar's Activity mode. The regular tab list restores the pane you last
+focused in that tab.
+
+`Ctrl-e a` cycles through panes in the current session that report **Blocked**
+activity, such as a program waiting for a decision or approval. If no pane
+reports that state, focus stays where it is. For a proactive signal, enable
+notifications for **Blocked** in Rex's **Settings → Notifications → Program
+Activity**.
 
 `Ctrl-e m` is not bound.
 

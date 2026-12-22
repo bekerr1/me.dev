@@ -16,6 +16,8 @@ The [keybinding reference](README.md) covers what is installed today.
 - `Ctrl-e d` opens Telescope Git Status in a Review tab. If Review opens
   in the background, `Ctrl-e` plus its tab number switches to it. Inside
   Review, `Ctrl-p` resumes the last Telescope picker with its selection intact.
+- `Ctrl-e a` cycles through panes in the current Rex session that report
+  **Blocked** activity.
 - `cx resume --all` finds Codex sessions by working directory. `cx queue`
   can hand a message to a session once you have its ID or exact name.
 - [Neovim](../docs/keybindings.md#neovim-leader-is-space) handles open files,
@@ -45,7 +47,7 @@ The [keybinding reference](README.md) covers what is installed today.
 | Run tests below the editor | Rex can start a command in a split, leave the editor focused, and keep the output after exit. The command and working directory are project choices. | During Go onboarding, record the test command you actually repeat, including the package or flags. Try it in a Rex split before assigning a shortcut. |
 | Jump from a failing build to source | Neovim already has quickfix. A background Rex runner would need to pass diagnostics with usable paths and line numbers to the right Neovim instance. | Use `:make` or `:cfile` on one real build failure. If quickfix helps, test whether the same output can populate it from a Rex pane. |
 | Read terminal output in Neovim | Small Rex action. `rex capture --trim --unwrap` can take a snapshot from a terminal pane. Full-screen programs use an alternate screen, which has no scrollback. | Capture a real stack trace or build log and open it as a read-only buffer. Check whether `/` and visual selection save time over Rex copy mode. |
-| Find jobs that need attention | Rex provides **View Activity** for programs that report status. Tests would need a wrapper to report running, pass, or fail. | Open View Activity from the command palette. If checking jobs across tabs becomes a routine, have one test command report status and see whether it is easier to find. |
+| Find jobs that need attention | `Ctrl-e a` jumps to blocked panes in the current session. Rex's Activity views also show other reported states. Tests would need a wrapper to report running, pass, or fail. | If checking test jobs across tabs becomes a routine, have one test command report status and see whether it is easier to find. |
 | Compare two agent attempts | Git already compares branches or patch series. A Rex picker could help select the two worktrees and open the result for review. | When two attempts exist for the same task, try `git diff <branch-a> <branch-b>` on their committed changes. Note whether you usually want changed files, patch history, or both. |
 
 ## Note a real example

@@ -43,6 +43,47 @@ rex.action{
 }
 rex.bind("ctrl+e>ctrl+e", "last_used_tab")
 
+local function is_waiting(block)
+  if block.creator_name ~= "com.superlogical.terminal" then return false end
+  local activity = rex.block.call(block.creator_name, "program_status", { block_id = block.block_id })
+  for _, record in ipairs(activity and activity.records or {}) do
+    if record.state == "blocked" then return true end
+  end
+  return false
+end
+
+rex.action{
+  name = "focus_waiting_pane",
+  title = "Go to Next Waiting Pane",
+  run = function(ctx)
+    local view, err = rex.session.view{}
+    if not view then error(err, 0) end
+
+    local waiting, current = {}, 0
+    for index, tab in ipairs(view.windows) do
+      for _, layer in ipairs(tab.layers) do
+        for _, block in ipairs(layer.blocks or {}) do
+          if is_waiting(block) then
+            waiting[#waiting + 1] = { block_id = block.block_id, window_id = tab.window_id, index = index }
+            if block.block_id == ctx.block_id then current = #waiting end
+          end
+        end
+      end
+    end
+
+    if #waiting == 0 then return end
+    local target = waiting[current % #waiting + 1]
+    if target.block_id == ctx.block_id then return end
+
+    local _, focus_err = rex.session.focus_block{ block_id = target.block_id }
+    if focus_err then error(focus_err, 0) end
+    if target.window_id ~= view.active_window_id and (ctx.origin == "key" or ctx.origin == "palette") then
+      rex.client.queue("client.tab.goto", { index = target.index })
+    end
+  end,
+}
+rex.bind("ctrl+e>a", "focus_waiting_pane")
+
 -- Ctrl-e w enters resize mode. Repeat the arrows until Escape.
 rex.mode("resize", { exclusive = true })
 rex.bind("ctrl+e>w", "client.mode.enter", { name = "resize" })
