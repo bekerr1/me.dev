@@ -16,6 +16,8 @@ extends = ":workspace"
 [permissions.me-dev.filesystem]
 "~/Downloads" = "read"
 "/home/brendank/dev/me.dev/.git" = "write"
+# macOS resolves /tmp to /private/tmp.
+"/private/tmp" = "write"
 
 [permissions.me-dev.network]
 enabled = true
@@ -26,3 +28,23 @@ enabled = true
 
 [permissions.me-dev.network.unix_sockets]
 "/Users/bkerr/Library/Application Support/rex/server.sock" = "allow"
+
+[tui]
+sidebar_width_percent = 56
+
+[tui.model_availability_nux]
+"gpt-6.1-sol" = 4
+
+[projects."/Users/bkerr/dev/dgxc/pirate"]
+trust_level = "trusted"
+
+[projects."/Users/bkerr/dev/bubbles"]
+trust_level = "trusted"
+
+[projects."/Users/bkerr/.bubbles/nvidia-dgxc-cats"]
+trust_level = "trusted"
+
+[hooks.state]
+
+[hooks.state."/Users/bkerr/.codex/hooks.json:session_start:1:0"]
+trusted_hash = "sha256:b47d5d76ed172c806274af09aee4f85604d27ad207026d256ed53e942486f7a0"
