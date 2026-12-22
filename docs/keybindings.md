@@ -193,13 +193,19 @@ to jump back. The managed `neovim-plugins` bundle supplies this language server.
 
 | Key | Action |
 | --- | --- |
-| `<leader>s` | Open the Telescope Git Status picker |
+| `gs` | Open the Telescope Git Status picker |
+| `gc` | Browse repository commits on the current branch |
+| `gl` | Browse the current file's Git log |
 | `]c` / `[c` | Next / previous hunk |
 | `gp` | Preview hunk |
-| `gs` | Stage hunk (works on a visual selection too) |
+| `gS` | Stage hunk (works on a visual selection too) |
 | `gr` | Reset hunk |
 | `gb` | Toggle line blame |
 | `gd` | Diff this file |
+
+In either history picker, press `Enter` to open the selected commit's full
+patch in a read-only tab. Use normal Vim motions to review it and `q` to
+return to the editor. Run `:Telescope resume` to return to the picker.
 
 ### Registers
 

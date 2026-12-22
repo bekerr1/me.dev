@@ -61,7 +61,7 @@ opens in the background, use a tab shortcut to switch to it. Review starts
 read-only Neovim with Telescope Git Status. Use `Ctrl-j` and `Ctrl-k`
 to browse changes and `Enter` to open a file. From the file, press `Ctrl-p` in
 Normal mode to resume the last Telescope picker with its search and selection
-intact. Press `Space s` for a fresh Git Status picker. When done, leave the
+intact. Press `Space g s` for a fresh Git Status picker. When done, leave the
 picker with `Esc` and run `:qa` to close the tab.
 
 Press `Ctrl-e D` to open a dedicated Diffview tab at the root of the current
