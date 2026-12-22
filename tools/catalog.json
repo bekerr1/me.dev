@@ -321,6 +321,7 @@
       "nvim-tree.lua",
       "nvim-treesitter",
       "lsp-openapi",
+      "nvim-bqf",
       "telescope.nvim",
       "gitsigns.nvim",
       "nvim-autopairs",

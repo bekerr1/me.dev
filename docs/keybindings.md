@@ -152,12 +152,28 @@ first to include them in the preview.
 | `fd` | Diagnostics |
 | `fh` | Help tags |
 
-Inside a picker: `C-j`/`C-k` move, `Esc` closes.
+Use `Space f f` for filename or path fragments such as `auth handler`, and
+`Space f g` for text or a regex inside files. Use `Space f w` to search for
+the word under the cursor. These searches start from Neovim's current working
+directory. Run `:pwd` to check it.
+
+Inside a picker, `C-j` and `C-k` move, `Enter` opens, and `Esc` closes.
+`C-q` sends results to quickfix. Use `:cnext` and `:cprev` to visit them.
+
+### Quickfix
+
+Move with `j` and `k` in the quickfix list to see each location in a floating
+preview up to 16 lines tall. Press `Enter` to open the location or `o` to open
+it and close the list. In Normal mode, `Space q` closes quickfix and location
+list windows in the current tab from any split. Use `P` to toggle automatic
+previews.
 
 ### Language servers
 
 With `gopls` installed, Neovim attaches it automatically in Go projects.
 Run `:checkhealth vim.lsp` to check the connection.
+Use `:Telescope lsp_dynamic_workspace_symbols` to search for a Go function,
+method, or type by name across the workspace.
 
 | Key | Action |
 | --- | --- |

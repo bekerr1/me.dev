@@ -77,6 +77,14 @@ map("n", "<C-h>", "<C-w>h")
 map("n", "<C-j>", "<C-w>j")
 map("n", "<C-k>", "<C-w>k")
 map("n", "<C-l>", "<C-w>l")
+map("n", "<leader>q", function()
+  local tab = vim.fn.tabpagenr()
+  for _, win in ipairs(vim.fn.getwininfo()) do
+    if win.tabnr == tab and win.quickfix == 1 then
+      vim.api.nvim_win_close(win.winid, false)
+    end
+  end
+end, { desc = "Close quickfix and location lists in this tab" })
 
 -- --- diagnostics ----------------------------------------------------------
 map("n", "<leader>e", function()

@@ -90,7 +90,7 @@ tools:
   - name: tmux-continuum
     mode: manage
   # requires: neovim
-  # includes: lazy.nvim, kanagawa.nvim, lualine.nvim, nvim-tree.lua, nvim-treesitter, lsp-openapi, telescope.nvim, gitsigns.nvim, nvim-autopairs, indentmini.nvim, nvim-web-devicons, plenary.nvim, telescope-fzf-native.nvim, Treesitter parsers
+  # includes: lazy.nvim, kanagawa.nvim, lualine.nvim, nvim-tree.lua, nvim-treesitter, lsp-openapi, nvim-bqf, telescope.nvim, gitsigns.nvim, nvim-autopairs, indentmini.nvim, nvim-web-devicons, plenary.nvim, telescope-fzf-native.nvim, Treesitter parsers
   - name: neovim-plugins
     mode: manage
   # requires: cursor
