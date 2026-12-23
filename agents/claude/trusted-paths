@@ -1,0 +1,5 @@
+# Repos Claude Code should trust without asking, one per line. Paths start with
+# ~ or are absolute. Worktrees resolve to their main checkout, so list the repo.
+# Trusted repos can run their own hooks and env settings unprompted, so only
+# list repos you own. Add one with `me trust add [path]`; `me sync` applies it.
+~/dev/me.dev

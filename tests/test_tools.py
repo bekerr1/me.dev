@@ -96,6 +96,22 @@ class ToolsTest(unittest.TestCase):
         self.assertFalse((self.home / '.pi').exists())
         self.assertFalse(self.log.exists())
 
+    def test_claude_configure_merges_trusted_paths_into_claude_json(self):
+        self.spec('tools:\n  - name: claude\n    mode: configure\n')
+        config = self.home / '.claude.json'
+        config.write_text('{"projects": {}}')
+        self.run_cmd('/bin/bash', 'install.sh', '--dry-run')
+        self.assertEqual(config.read_text(), '{"projects": {}}')
+        self.run_cmd('/bin/bash', 'install.sh')
+        trusted = json.loads(config.read_text())['projects']
+        self.assertTrue(trusted[str(self.home / 'dev/me.dev')]['hasTrustDialogAccepted'])
+
+    def test_claude_configure_without_claude_json_still_succeeds(self):
+        self.spec('tools:\n  - name: claude\n    mode: configure\n')
+        result = self.run_cmd('/bin/bash', 'install.sh')
+        self.assertFalse((self.home / '.claude.json').exists())
+        self.assertIn('run claude once', result.stderr)
+
     def test_module_filter_keeps_other_selected_configuration_untouched(self):
         self.spec('tools:\n  - name: shell\n    mode: configure\n  - name: codex\n    mode: configure\n')
         self.run_cmd('/bin/bash', 'install.sh', '--only', 'shell')

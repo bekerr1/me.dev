@@ -11,12 +11,14 @@
 #   me edit                open the repo in nvim
 #   me doctor              check that everything is wired up correctly
 #   me cd                  print the repo path (use: cd "$(me cd)")
+#   me trust [add [path]]  list, or add a repo to Claude's trusted list
 
 set -euo pipefail
 
 # Resolve from this checkout, including before the first installation.
 ME_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
 export ME_ROOT
+export ME_CALLER_PWD="$PWD"
 cd "$ME_ROOT"
 
 cmd="${1:-doctor}"
@@ -35,6 +37,7 @@ case "$cmd" in
   edit)    exec nvim "$ME_ROOT" ;;
   cd)      printf '%s\n' "$ME_ROOT" ;;
   doctor)  exec ./scripts/doctor.sh ;;
-  -h|--help|help) sed -n '3,14p' "$0" | sed 's/^#\ \?//' ;;
+  trust)   exec python3 scripts/claude_trust.py "${@:-list}" ;;
+  -h|--help|help) sed -n '3,15p' "$0" | sed 's/^#\ \?//' ;;
   *) printf 'me: unknown command %s (try: me help)\n' "$cmd" >&2; exit 1 ;;
 esac

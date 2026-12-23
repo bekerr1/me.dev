@@ -26,6 +26,10 @@ decisions. State the scope (which paths, which harnesses, which machines) and
 what it stops prompting for, then get agreement before applying it, even
 when the request already names the setting.
 
+Claude's trust lives in `~/.claude.json`, which cannot be linked. Add repos
+with `me trust add`, which updates `agents/claude/trusted-paths`; never edit
+`~/.claude.json` by hand.
+
 ## Rex
 
 After editing `rex/init.lua`, run `rex config check` then `rex config reload`.

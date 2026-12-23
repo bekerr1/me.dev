@@ -220,6 +220,7 @@ me plan       preview selected changes
 me doctor     verify the selected setup
 me pins       report which pinned upstreams have moved
 me edit       open this repo in nvim
+me trust      list the repos Claude trusts; `me trust add [path]` adds one
 ```
 
 ## What lives where
@@ -294,6 +295,25 @@ installer symlinks it into every harness:
 | Pi | `~/.pi/agent/AGENTS.md` |
 
 Edit `agents/AGENTS.md` and run `me sync`. Never edit the copies.
+
+### Trusted repos for Claude Code
+
+Claude keeps workspace trust in `~/.claude.json`, an app-owned file with no
+settings-file equivalent, so it cannot be linked like the rest. Instead
+`agents/claude/trusted-paths` lists repo roots (one per line, `~` allowed) and
+`me sync` merges them into `~/.claude.json`. Only absent entries are added; a
+repo you declined in Claude stays declined, and the installer says so. If the
+file does not exist yet, run `claude` once and sync again. Every install
+snapshots `~/.claude.json`, so `me rollback` can restore it.
+
+```
+me trust                 list the paths and their state
+me trust add [path]      add a repo (default: the current one) and apply it now
+```
+
+A worktree resolves to its main checkout, so trusting the repo covers every
+worktree `wt` creates. Trusted repos run their own hooks, `env` settings and
+`apiKeyHelper` without asking, so list only repos you own.
 
 Personal preferences live in one profile per harness, layered over the default
 settings that each tool rewrites itself:

@@ -12,6 +12,9 @@ for harness in claude codex pi cursor; do
     claude)
       link "$ME_ROOT/agents/claude/CLAUDE.md" "$HOME/.claude/CLAUDE.md"
       link "$ME_ROOT/agents/claude/brendank.settings.json" "$HOME/.claude/brendank.settings.json"
+      # Trust lives in ~/.claude.json, which cannot be linked; merge the tracked list into it.
+      trust_args=(apply); [[ $ME_DRY_RUN == 1 ]] && trust_args+=(--dry-run)
+      python3 "$ME_ROOT/scripts/claude_trust.py" "${trust_args[@]}" || { warn "Claude trust was not updated"; partial; }
       ;;
     pi) link "$ME_ROOT/agents/AGENTS.md" "$HOME/.pi/agent/AGENTS.md" ;;
     cursor)
