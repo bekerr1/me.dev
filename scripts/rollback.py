@@ -73,6 +73,7 @@ def targets(wanted):
         'codex': ['.codex/AGENTS.md', '.codex/brendank.config.toml'],
         'claude': ['.claude/CLAUDE.md', '.claude/brendank.settings.json', '.claude.json'],
         'pi': ['.pi/agent/AGENTS.md', '.local/share/pi'],
+        'rex': ['.config/rex'],
         'pixi': ['.pixi'],
         'go': ['.local/share/me/go', '.local/bin/gofmt'],
         'awscli': ['.local/share/me/awscli', '.local/bin/aws_completer'],

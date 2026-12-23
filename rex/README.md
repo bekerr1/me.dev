@@ -115,9 +115,10 @@ Quick Look window. See the [Neovim Markdown shortcuts](../docs/keybindings.md#ma
 
 ## Editing and reloading
 
-The source files live in this repository's `rex/` directory. On this machine,
-`~/.config/rex/init.lua` and `~/.config/rex/README.md` are symlinks to these files.
-Edit the repository files, or edit through the symlinks while preserving them.
+The source files live in this repository's `rex/` directory. `me sync` links
+`~/.config/rex/init.lua` and `~/.config/rex/README.md` to them when `rex` is
+selected in `tools.local.yaml` (see the main README). Edit the repository files,
+or edit through the symlinks while preserving them.
 Update this reference whenever a binding changes. Add new workflow features
 one at a time so they can be tried before adding more.
 

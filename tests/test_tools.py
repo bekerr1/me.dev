@@ -112,6 +112,36 @@ class ToolsTest(unittest.TestCase):
         self.assertFalse((self.home / '.claude.json').exists())
         self.assertIn('run claude once', result.stderr)
 
+    @unittest.skipUnless(sys.platform == 'darwin', 'Rex is macOS only')
+    def test_rex_configure_links_config_and_checks_but_never_reloads(self):
+        self.env.pop('XDG_CONFIG_HOME', None)
+        self.stub('rex', 'echo "rex $*" >> "$HOME/calls"')
+        self.spec('tools:\n  - name: rex\n    mode: configure\n')
+        self.run_cmd('/bin/bash', 'install.sh', '--dry-run')
+        self.assertFalse((self.home / '.config/rex').exists())
+        self.assertNotIn('config', self.log.read_text() if self.log.exists() else '')
+        self.run_cmd('/bin/bash', 'install.sh')
+        for name in ('init.lua', 'README.md'):
+            self.assertEqual((self.home / '.config/rex' / name).resolve(), (ROOT / 'rex' / name).resolve())
+        calls = self.log.read_text()
+        self.assertIn('config check', calls)
+        self.assertNotIn('reload', calls)
+
+    @unittest.skipUnless(sys.platform == 'darwin', 'Rex is macOS only')
+    def test_rex_configure_without_rex_warns_but_still_links(self):
+        self.env.pop('XDG_CONFIG_HOME', None)
+        self.spec('tools:\n  - name: rex\n    mode: configure\n')
+        result = self.run_cmd('/bin/bash', 'install.sh')
+        self.assertIn('Rex is not installed', result.stderr)
+        self.assertTrue((self.home / '.config/rex/init.lua').is_symlink())
+
+    @unittest.skipIf(sys.platform == 'darwin', 'checks the non-macOS rejection')
+    def test_rex_is_rejected_off_macos(self):
+        self.spec('tools:\n  - name: rex\n    mode: configure\n')
+        result = self.run_cmd('/bin/bash', 'install.sh', ok=False)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('available only on macOS', result.stdout + result.stderr)
+
     def test_module_filter_keeps_other_selected_configuration_untouched(self):
         self.spec('tools:\n  - name: shell\n    mode: configure\n  - name: codex\n    mode: configure\n')
         self.run_cmd('/bin/bash', 'install.sh', '--only', 'shell')

@@ -146,7 +146,8 @@ To work in a separate worktree, run `wt <branch> --prompt "<handoff>"` from
 the repo. It creates the worktree under `~/dev/worktrees/<repo>/` and opens a
 Rex tab with a fresh agent. Do not use built-in worktree features or create
 worktrees by hand. The prompt must stand alone, because the new agent has none
-of this conversation.
+of this conversation. Outside a Rex pane `wt` only creates the worktree and says
+no tab was opened. When that happens, tell me the path.
 
 ---
 

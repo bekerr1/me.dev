@@ -42,8 +42,15 @@ else
   git worktree add -b "$branch" "$dest" "$base" >&2
 fi
 
+# Opening a tab needs a Rex pane: outside one the CLI has no session to use.
 rex="${REX_BIN_DIR:+$REX_BIN_DIR/}rex"
-command -v "$rex" >/dev/null 2>&1 || [[ -x "$rex" ]] || { printf 'wt: worktree is at %s, but the rex CLI is unavailable\n' "$dest" >&2; exit 1; }
+if [[ -z ${REX_BLOCK:-} ]] || ! { [[ -x $rex ]] || command -v rex >/dev/null 2>&1; }; then
+  printf 'wt: not in a Rex pane, so no tab was opened\n' >&2
+  printf '%s\n' "$dest"
+  exit 0
+fi
+[[ -x $rex ]] || rex="rex"
 args="$(python3 -c 'import json,sys; print(json.dumps({"path": sys.argv[1], "label": sys.argv[2], "prompt": sys.argv[3]}))' "$dest" "$branch" "$prompt")"
-"$rex" --autostart=false do open_worktree_tab --args "$args" >/dev/null
+"$rex" --autostart=false do open_worktree_tab --args "$args" >/dev/null \
+  || { printf 'wt: worktree is at %s, but Rex could not open the tab\n' "$dest" >&2; exit 1; }
 printf '%s\n' "$dest"

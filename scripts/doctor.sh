@@ -41,6 +41,10 @@ if tool_selected ghostty; then check_link "$HOME/.config/ghostty/config.ghostty"
 if tool_selected claude; then check_link "$HOME/.claude/CLAUDE.md" "$ME_ROOT/agents/claude/CLAUDE.md"; fi
 if tool_selected codex; then check_link "$HOME/.codex/AGENTS.md" "$ME_ROOT/agents/AGENTS.md"; fi
 if tool_selected pi; then check_link "$HOME/.pi/agent/AGENTS.md" "$ME_ROOT/agents/AGENTS.md"; fi
+if tool_selected rex; then
+  check_link "${XDG_CONFIG_HOME:-$HOME/.config}/rex/init.lua" "$ME_ROOT/rex/init.lua"
+  check_link "${XDG_CONFIG_HOME:-$HOME/.config}/rex/README.md" "$ME_ROOT/rex/README.md"
+fi
 
 section "selected tools"
 python3 "$ME_ROOT/scripts/tools.py" check || fail "selected tools are missing or differ from their requested versions"

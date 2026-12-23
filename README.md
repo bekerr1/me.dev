@@ -240,6 +240,7 @@ tmux/               tmux.conf + conf.d/{options,keys,status,nested,persist}
 nvim/               lean neovim: 8 plugins, no LSP
 ghostty/            terminal config: Cursor Dark colors
 agents/             AGENTS.md and the per-harness wiring
+rex/                Rex init.lua and keybinding reference (macOS)
 bin/me              the CLI
 scripts/            doctor, pin checker, pre-commit secret guard
 docs/               keybinding reference, migration notes
@@ -257,6 +258,17 @@ Two files are **not** tracked and live in `~/.config/me/`:
 The repo is reachable from a stable path at `~/.config/me/root`, which is how
 `.bashrc`, `tmux.conf` and `gitconfig` find their fragments regardless of where
 the checkout actually lives.
+
+## Rex (macOS)
+
+[Rex](https://www.superlogical.com/rex) is installed separately; `me` only links
+its config. Add it to `tools.local.yaml` as `- name: rex` with `mode: configure`
+and `me sync` links `rex/init.lua` and `rex/README.md` into `~/.config/rex/`, then
+runs `rex config check`. It never reloads a running server: run `rex config reload`
+when you want the change applied. The `rex` CLI is on `$PATH` only inside Rex
+panes, so the installer also looks in the app's own directory. Selecting `rex` on
+Linux is an error. See [`rex/README.md`](rex/README.md) for the keybindings and
+the `wt` worktree command.
 
 ## Secrets
 

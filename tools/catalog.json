@@ -245,6 +245,12 @@
     "module": "agents"
   },
   {
+    "name": "rex",
+    "command": "rex",
+    "provider": "external",
+    "module": "rex"
+  },
+  {
     "name": "skills",
     "command": "",
     "provider": "npm",
