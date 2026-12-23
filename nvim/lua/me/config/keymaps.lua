@@ -118,11 +118,11 @@ if vim.env.REX_BLOCK and vim.env.REX_BLOCK ~= "" then
       "draft_code_reference", "--args", vim.json.encode({ reference = reference }),
     }, { text = true }, vim.schedule_wrap(function(result)
       if result.code == 0 then
-        vim.notify("Added file reference to the Codex draft")
+        vim.notify("Added file reference to the agent draft")
       else
         local message = vim.trim(result.stderr or "")
-        vim.notify(message ~= "" and message or "Could not add the file reference to Codex", vim.log.levels.ERROR)
+        vim.notify(message ~= "" and message or "Could not add the file reference to the agent", vim.log.levels.ERROR)
       end
     end))
-  end, { desc = "Add file reference to Codex draft" })
+  end, { desc = "Add file reference to coding agent draft" })
 end

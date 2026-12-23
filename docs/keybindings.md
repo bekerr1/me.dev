@@ -118,15 +118,17 @@ actual Neovim tab pages and `:tabclose` to close one.
 While the file tree is open, it expands folders and selects the focused file
 under its root as you switch buffers or focus a different split.
 
-### Codex file references in Rex
+### Agent file references in Rex
 
 Press `Space c` on a saved file to add a reference like `internal/auth.go:27`
-to the Codex draft in the same Rex tab. Select lines in Visual mode and press
-`Space c` for a range such as `internal/auth.go:27-46`. Rex can also find Codex
-from its activity report when a login wrapper hides the process name. In that
-case it uses the absolute path. When Rex sees the Codex process directly, it
-uses a path relative to Codex's working directory when possible. Neovim keeps
-focus while Codex holds the draft for you to review and submit.
+to the Codex or Claude Code draft in the same Rex tab. Select lines in Visual
+mode and press `Space c` for a range such as `internal/auth.go:27-46`. Rex
+finds the agent from its process, or from its activity report when a login
+wrapper hides the process name. In the first case it uses a path relative to
+the agent's working directory when possible. In the second it uses the
+absolute path. If the tab has more than one agent pane, nothing is pasted.
+Neovim keeps focus while the agent holds the draft for you to review and
+submit.
 
 ### Markdown
 

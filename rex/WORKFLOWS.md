@@ -10,9 +10,9 @@ The [keybinding reference](README.md) covers what is installed today.
   Codex on the right. Both start in the current terminal's directory.
 - `Ctrl-e g` lists the repo's Git worktrees and opens that layout in the
   selected checkout. Each selection creates a new Code tab.
-- [Neovim `Space c`](../docs/keybindings.md#codex-file-references-in-rex)
-  adds the current file and line or Visual range to the Codex draft in the
-  same tab.
+- [Neovim `Space c`](../docs/keybindings.md#agent-file-references-in-rex)
+  adds the current file and line or Visual range to the Codex or Claude Code
+  draft in the same tab.
 - `Ctrl-e d` opens Telescope Git Status in a Review tab. If Review opens
   in the background, `Ctrl-e` plus its tab number switches to it. Inside
   Review, `Ctrl-p` resumes the last Telescope picker with its selection intact.

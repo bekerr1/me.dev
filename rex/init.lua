@@ -155,9 +155,19 @@ rex.action{
 }
 rex.bind("ctrl+e>shift+n", "open_coding_tab")
 
+-- Foreground process names are unreliable for agents: Claude Code runs as a
+-- binary named after its version (argv0 is still "claude"). Rex's activity
+-- report names the app, which also covers a login wrapper hiding the process.
+local agent_apps = { codex = true, ["claude-code"] = true }
+
+local function is_agent_process(foreground)
+  local name = foreground and foreground.name or ""
+  return name == "codex" or name:match("^codex%-") ~= nil or (foreground and foreground.argv0 == "claude")
+end
+
 rex.action{
   name = "draft_code_reference",
-  title = "Add File Reference to Codex Draft",
+  title = "Add File Reference to Agent Draft",
   args = { reference = "string" },
   run = function(ctx, args)
     if not ctx.session_id or not ctx.block_id then error("Open a file in a Rex terminal first", 0) end
@@ -184,28 +194,28 @@ rex.action{
         local process = rex.block.call(terminal, "process", pane)
         local foreground = process and process.foreground
         local name = foreground and foreground.name or ""
-        local codex_process = name == "codex" or name:match("^codex%-")
-        local is_codex = codex_process
-        if name == "login" or name == "" then
-          -- Rex can report the login wrapper while Codex owns the terminal.
+        local direct = is_agent_process(foreground)
+        local is_agent = direct
+        if not is_agent then
+          -- Rex can report the login wrapper while the agent owns the terminal.
           local modes = rex.block.call(terminal, "modes", pane)
-          if modes and modes.screen == "alternate" then
+          if modes and modes.screen == "alternate" and (name == "login" or name == "") then
             local status = rex.block.call(terminal, "program_status", pane)
             for _, record in ipairs(status and status.records or {}) do
-              if record.app == "codex" then
-                is_codex = true
+              if agent_apps[record.app] then
+                is_agent = true
                 break
               end
             end
           end
         end
-        if is_codex then
-          if target then error("More than one Codex pane is running in this tab", 0) end
-          target, cwd = block.block_id, codex_process and foreground.cwd
+        if is_agent then
+          if target then error("More than one agent pane is running in this tab", 0) end
+          target, cwd = block.block_id, direct and foreground.cwd
         end
       end
     end
-    if not target then error("Start Codex in another pane of this Rex tab", 0) end
+    if not target then error("Start Codex or Claude Code in another pane of this Rex tab", 0) end
 
     local reference = args.reference
     local prefix = cwd and cwd ~= "" and cwd:gsub("/+$", "") .. "/"
