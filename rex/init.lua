@@ -115,7 +115,34 @@ local function terminal_cwd()
   return nil, err or "Could not read the terminal's working directory"
 end
 
-local function open_coding_tab(cwd, label)
+-- ~/.config/me/code-agent picks the agent pane in new Code tabs. It is read on
+-- every use because the server never sees exports from a pane's shell.
+-- The claude command mirrors the cc alias in shell/rc.d/60-agents.sh.
+-- Each command gets the optional first prompt as "$1".
+local code_agents = {
+  claude = {
+    label = "Claude",
+    command = 'PATH="$HOME/.local/bin:$PATH"; [ -n "$1" ] || set --; s="$HOME/.claude/brendank.settings.json"; '
+      .. 'if [ -r "$s" ]; then exec claude --settings "$s" --model opus --effort high "$@"; fi; exec claude "$@"',
+  },
+  codex = {
+    label = "Codex",
+    command = 'PATH="$HOME/.local/bin:$PATH"; [ -n "$1" ] || set --; exec codex --profile brendank "$@"',
+  },
+}
+
+local function code_agent()
+  local file = io.open(os.getenv("HOME") .. "/.config/me/code-agent", "r")
+  local name = file and file:read("*a"):match("^%s*(.-)%s*$") or ""
+  if file then file:close() end
+  if name == "" then name = "claude" end
+  local agent = code_agents[name]
+  if not agent then error("~/.config/me/code-agent must say claude or codex, not " .. name, 0) end
+  return agent
+end
+
+local function open_coding_tab(cwd, label, prompt)
+  local agent = code_agent()
   local window, open_err = rex.session.new_window{
     window_label = label,
     layout = rex.layout.horizontal(0.6,
@@ -130,11 +157,11 @@ local function open_coding_tab(cwd, label)
       },
       rex.layout.block{
         flavor = "com.superlogical.terminal.shell",
-        label = "Codex",
+        label = agent.label,
         options = {
           cwd = cwd,
           shell = "none",
-          command = { "sh", "-c", 'PATH="$HOME/.local/bin:$PATH" exec codex --profile brendank' },
+          command = { "sh", "-c", agent.command, "sh", prompt or "" },
         },
       }
     ),
@@ -145,7 +172,7 @@ end
 
 rex.action{
   name = "open_coding_tab",
-  title = "Open Neovim and Codex Tab",
+  title = "Open Neovim and Agent Tab",
   run = function(ctx)
     if not ctx.block_id then error("Open a coding tab from a terminal pane", 0) end
     local cwd, cwd_err = terminal_cwd()
@@ -154,6 +181,18 @@ rex.action{
   end,
 }
 rex.bind("ctrl+e>shift+n", "open_coding_tab")
+
+-- Called by the wt script (bin/wt) after it creates a worktree.
+rex.action{
+  name = "open_worktree_tab",
+  title = "Open Code Tab in Worktree",
+  args = { path = "string", label = "string", prompt = "string" },
+  run = function(_, args)
+    if args.path:sub(1, 1) ~= "/" then error("Expected an absolute worktree path", 0) end
+    local label = args.label ~= "" and args.label or args.path:match("[^/]+$")
+    return open_coding_tab(args.path, "Code: " .. label, args.prompt)
+  end,
+}
 
 -- Foreground process names are unreliable for agents: Claude Code runs as a
 -- binary named after its version (argv0 is still "claude"). Rex's activity

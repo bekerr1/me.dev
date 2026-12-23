@@ -7,7 +7,8 @@ The [keybinding reference](README.md) covers what is installed today.
 ## What works today
 
 - `Ctrl-e N` opens a Code tab with Neovim and its file tree on the left and
-  Codex on the right. Both start in the current terminal's directory.
+  Claude Code (or Codex, see `~/.config/me/code-agent` in the README) on the right. Both
+  start in the current terminal's directory.
 - `Ctrl-e g` lists the repo's Git worktrees and opens that layout in the
   selected checkout. Each selection creates a new Code tab.
 - [Neovim `Space c`](../docs/keybindings.md#agent-file-references-in-rex)

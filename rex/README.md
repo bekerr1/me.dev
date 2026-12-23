@@ -20,7 +20,7 @@ See [Rex workflow ideas](WORKFLOWS.md) for experiments and ways to compare them.
 | `Ctrl-e Ctrl-e` | Switch to the last tab you used |
 | `Ctrl-e 1` through `Ctrl-e 9` | Jump to that tab position in the current session |
 | `Ctrl-e a` | Jump to the next pane waiting for your input |
-| `Ctrl-e N` | Open a Code tab with Neovim and Codex |
+| `Ctrl-e N` | Open a Code tab with Neovim and a coding agent |
 | `Ctrl-e g` | Pick a Git worktree and open its Code tab |
 | `Ctrl-e w` | Enter resize mode |
 | `Ctrl-e d` | Open Telescope Git Status in a Review tab |
@@ -50,8 +50,28 @@ Activity**.
 
 Press `Ctrl-e N` to start both panes in the current terminal's working directory.
 Neovim opens on the left with the file tree visible. `Ctrl-n` still toggles the
-tree. Codex opens on the right with the `brendank` profile, the same profile
-used by `cx`.
+tree. Claude Code opens on the right with the same settings, model and effort
+as `cc`. To open Codex with the `brendank` profile (the same profile as `cx`)
+instead, run `echo codex > ~/.config/me/code-agent`. Delete the file or write
+`claude` to go back. Rex reads the file each time, so there is no reload. An
+unknown value shows an error and opens nothing.
+
+## Creating worktrees with `wt`
+
+```sh
+wt <branch> [--base REF] [--prompt TEXT]
+```
+
+Run it inside a repo, in a Rex pane. It creates `~/dev/worktrees/<repo>/<branch>`
+(set `WT_ROOT` to move the root), then opens a Code tab there with the agent from
+`~/.config/me/code-agent`. An existing branch is checked out as is. A new branch
+starts from `--base`, else the remote's default branch, else the current commit.
+If the worktree already exists, `wt` just opens its tab. `--prompt` becomes the
+new agent's first message, which is how you hand the task over. A running agent
+session cannot move directories, so the new tab always starts a fresh agent.
+
+An agent can run `wt` itself. It calls the `open_worktree_tab` Rex action, which
+takes an absolute path, a tab label and a prompt.
 
 ## Switching worktrees and finding Codex sessions
 

@@ -140,6 +140,14 @@ key into a config file, a test fixture, a commit message, or an example.
   a vague request, say what you assumed. Don't quietly answer a different
   question than the one asked.
 
+## 8. Worktrees
+
+To work in a separate worktree, run `wt <branch> --prompt "<handoff>"` from
+the repo. It creates the worktree under `~/dev/worktrees/<repo>/` and opens a
+Rex tab with a fresh agent. Do not use built-in worktree features or create
+worktrees by hand. The prompt must stand alone, because the new agent has none
+of this conversation.
+
 ---
 
 **These guidelines are working if:** fewer unnecessary changes in diffs, fewer

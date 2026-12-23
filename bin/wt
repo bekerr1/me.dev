@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+#
+# wt -- create a Git worktree and open a Rex Code tab in it.
+#
+#   wt <branch> [--base REF] [--prompt TEXT]
+#
+# Worktrees live in ~/dev/worktrees/<repo>/<branch>. An existing branch is
+# checked out; a new one starts from --base (default: the remote's default
+# branch, else the current HEAD). The Code tab's agent starts with --prompt
+# as its first message. Run it from inside the repo, in a Rex pane.
+
+set -euo pipefail
+
+usage() { printf 'usage: wt <branch> [--base REF] [--prompt TEXT]\n' >&2; exit 2; }
+
+branch="" base="" prompt=""
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --base)   [[ $# -ge 2 ]] || usage; base="$2"; shift 2 ;;
+    --prompt) [[ $# -ge 2 ]] || usage; prompt="$2"; shift 2 ;;
+    -h|--help) usage ;;
+    -*) usage ;;
+    *) [[ -z "$branch" ]] || usage; branch="$1"; shift ;;
+  esac
+done
+[[ -n "$branch" ]] || usage
+git check-ref-format --branch "$branch" >/dev/null 2>&1 || { printf 'wt: invalid branch name: %s\n' "$branch" >&2; exit 1; }
+
+# The main checkout's top level, even when run from inside another worktree.
+common="$(git rev-parse --path-format=absolute --git-common-dir)"
+repo="$(basename "$(dirname "$common")")"
+dest="${WT_ROOT:-$HOME/dev/worktrees}/$repo/$branch"
+
+if [[ -e "$dest" ]]; then
+  printf 'wt: %s already exists; opening it\n' "$dest" >&2
+elif git show-ref --verify --quiet "refs/heads/$branch"; then
+  git worktree add "$dest" "$branch" >&2
+else
+  if [[ -z "$base" ]]; then
+    base="$(git symbolic-ref --quiet --short refs/remotes/origin/HEAD 2>/dev/null || echo HEAD)"
+  fi
+  git worktree add -b "$branch" "$dest" "$base" >&2
+fi
+
+rex="${REX_BIN_DIR:+$REX_BIN_DIR/}rex"
+command -v "$rex" >/dev/null 2>&1 || [[ -x "$rex" ]] || { printf 'wt: worktree is at %s, but the rex CLI is unavailable\n' "$dest" >&2; exit 1; }
+args="$(python3 -c 'import json,sys; print(json.dumps({"path": sys.argv[1], "label": sys.argv[2], "prompt": sys.argv[3]}))' "$dest" "$branch" "$prompt")"
+"$rex" --autostart=false do open_worktree_tab --args "$args" >/dev/null
+printf '%s\n' "$dest"
