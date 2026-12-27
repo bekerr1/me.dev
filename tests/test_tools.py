@@ -112,7 +112,6 @@ class ToolsTest(unittest.TestCase):
         self.assertFalse((self.home / '.claude.json').exists())
         self.assertIn('run claude once', result.stderr)
 
-    @unittest.skipUnless(sys.platform == 'darwin', 'Rex is macOS only')
     def test_rex_configure_links_config_and_checks_but_never_reloads(self):
         self.env.pop('XDG_CONFIG_HOME', None)
         self.stub('rex', 'echo "rex $*" >> "$HOME/calls"')
@@ -127,7 +126,6 @@ class ToolsTest(unittest.TestCase):
         self.assertIn('config check', calls)
         self.assertNotIn('reload', calls)
 
-    @unittest.skipUnless(sys.platform == 'darwin', 'Rex is macOS only')
     def test_rex_configure_without_rex_warns_but_still_links(self):
         self.env.pop('XDG_CONFIG_HOME', None)
         self.spec('tools:\n  - name: rex\n    mode: configure\n')
@@ -135,12 +133,16 @@ class ToolsTest(unittest.TestCase):
         self.assertIn('Rex is not installed', result.stderr)
         self.assertTrue((self.home / '.config/rex/init.lua').is_symlink())
 
-    @unittest.skipIf(sys.platform == 'darwin', 'checks the non-macOS rejection')
-    def test_rex_is_rejected_off_macos(self):
+    def test_rex_cli_is_found_in_local_bin_when_not_on_path(self):
+        self.env.pop('XDG_CONFIG_HOME', None)
+        cli = self.home / '.local/bin/rex'
+        cli.parent.mkdir(parents=True)
+        cli.write_text('#!/bin/sh\necho "rex $*" >> "$HOME/calls"\n')
+        cli.chmod(0o755)
         self.spec('tools:\n  - name: rex\n    mode: configure\n')
-        result = self.run_cmd('/bin/bash', 'install.sh', ok=False)
-        self.assertNotEqual(result.returncode, 0)
-        self.assertIn('available only on macOS', result.stdout + result.stderr)
+        result = self.run_cmd('/bin/bash', 'install.sh')
+        self.assertNotIn('Rex is not installed', result.stderr)
+        self.assertIn('config check', self.log.read_text())
 
     def shell_install(self, *args):
         self.spec('tools:\n  - name: shell\n    mode: configure\n')

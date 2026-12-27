@@ -90,7 +90,7 @@ def selection(required=False):
         entry.setdefault('mode', 'manage')
         if entry['mode'] not in ('manage', 'configure'):
             raise ValueError(f'{name}: mode must be manage or configure')
-        if name in ('qlmarkdown', 'python@3.13', 'rex') and sys.platform != 'darwin':
+        if name in ('qlmarkdown', 'python@3.13') and sys.platform != 'darwin':
             raise ValueError(f'{name}: available only on macOS')
         tool = BY_NAME[name]
         if tool['provider'] in ('external', 'config') and entry['mode'] != 'configure':
@@ -154,8 +154,8 @@ def command_path(tool):
         'clang-tools': ['/opt/homebrew/opt/llvm/bin/clangd', '/usr/local/opt/llvm/bin/clangd'],
         'ghostty': ['/Applications/Ghostty.app/Contents/MacOS/ghostty', str(home / 'Applications/Ghostty.app/Contents/MacOS/ghostty')],
         'qlmarkdown': ['/Applications/QLMarkdown.app', str(home / 'Applications/QLMarkdown.app')],
-        # The CLI is on PATH only inside Rex panes.
-        'rex': [str(home / 'Library/Application Support/com.superlogical.rex/RexServer/Versions/Current/Rex Server.app/Contents/MacOS/rex')],
+        # On macOS the CLI is on PATH only inside Rex panes; on Linux it is in ~/.local/bin.
+        'rex': [str(home / '.local/bin/rex'), str(home / 'Library/Application Support/com.superlogical.rex/RexServer/Versions/Current/Rex Server.app/Contents/MacOS/rex')],
         'cursor': ['/Applications/Grok Build.app/Contents/Resources/app/bin/grok-build', str(home / 'Applications/Grok Build.app/Contents/Resources/app/bin/grok-build'), '/Applications/Cursor.app/Contents/Resources/app/bin/cursor', str(home / 'Applications/Cursor.app/Contents/Resources/app/bin/cursor')],
         'docker': ['/Applications/Docker.app/Contents/Resources/bin/docker'],
         'firstmate': [os.environ.get('FIRSTMATE_HOME', str(home / '.local/share/firstmate'))],

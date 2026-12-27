@@ -1,0 +1,12 @@
+# Starter selection for a remote host, copied to tools.local.yaml there by the
+# first `me deploy`. It only links config: no packages, no sudo, no downloads.
+# Edit the copy on the host; later deploys leave it alone.
+# Every supported entry is in tools/tools.example.yaml.
+tools:
+  - name: shell
+    mode: configure
+  - name: claude
+    mode: configure
+  # `me deploy --rex` installs the server this configures.
+  - name: rex
+    mode: configure

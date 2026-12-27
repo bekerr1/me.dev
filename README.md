@@ -221,6 +221,7 @@ me doctor     verify the selected setup
 me pins       report which pinned upstreams have moved
 me edit       open this repo in nvim
 me trust      list the repos Claude trusts; `me trust add [path]` adds one
+me deploy     send this repo to a host over ssh (docs/remote-hosts.md)
 ```
 
 ## What lives where
@@ -240,7 +241,7 @@ tmux/               tmux.conf + conf.d/{options,keys,status,nested,persist}
 nvim/               lean neovim: 8 plugins, no LSP
 ghostty/            terminal config: Cursor Dark colors
 agents/             AGENTS.md and the per-harness wiring
-rex/                Rex init.lua and keybinding reference (macOS)
+rex/                Rex init.lua and keybinding reference
 bin/me              the CLI
 scripts/            doctor, pin checker, pre-commit secret guard
 docs/               keybinding reference, migration notes
@@ -280,16 +281,21 @@ An older install that symlinked these files keeps working and is left as is;
 to switch, remove the link, restore the original from `~/.me-backup/`, and
 re-run `me install`. `brc` reloads the config.
 
-## Rex (macOS)
+## Remote hosts
 
-[Rex](https://www.superlogical.com/rex) is installed separately; `me` only links
-its config. Add it to `tools.local.yaml` as `- name: rex` with `mode: configure`
-and `me sync` links `rex/init.lua` and `rex/README.md` into `~/.config/rex/`, then
-runs `rex config check`. It never reloads a running server: run `rex config reload`
-when you want the change applied. The `rex` CLI is on `$PATH` only inside Rex
-panes, so the installer also looks in the app's own directory. Selecting `rex` on
-Linux is an error. See [`rex/README.md`](rex/README.md) for the keybindings and
-the `wt` worktree command.
+`me deploy <ssh-host>` puts this repo on a machine that cannot reach GitHub, and
+`--rex` adds the Rex server. See [`docs/remote-hosts.md`](docs/remote-hosts.md).
+
+## Rex
+
+[Rex](https://www.superlogical.com/rex) is installed separately: the app on macOS,
+or the server on Linux with `me deploy --rex`. `me` only links its config. Add it
+to `tools.local.yaml` as `- name: rex` with `mode: configure` and `me sync` links
+`rex/init.lua` and `rex/README.md` into `~/.config/rex/`, then runs
+`rex config check`. It never reloads a running server: run `rex config reload`
+when you want the change applied. The CLI is not always on `$PATH` (on macOS, only
+inside Rex panes), so the installer also looks where each install puts it. See
+[`rex/README.md`](rex/README.md) for the keybindings and the `wt` worktree command.
 
 ## Secrets
 

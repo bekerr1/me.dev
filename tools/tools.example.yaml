@@ -29,7 +29,7 @@ tools:
   #   mode: manage
   - name: shell
     mode: configure
-  # macOS only. Rex itself is installed separately; this links its config.
+  # Rex itself is installed separately; this links its config.
   # - name: rex
   #   mode: configure
   # Docker Desktop on macOS; Engine, containerd, runc, iptables on Linux.

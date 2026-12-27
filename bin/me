@@ -12,6 +12,7 @@
 #   me doctor              check that everything is wired up correctly
 #   me cd                  print the repo path (use: cd "$(me cd)")
 #   me trust [add [path]]  list, or add a repo to Claude's trusted list
+#   me deploy <ssh-host>   send this repo to a host that cannot reach GitHub
 
 set -euo pipefail
 
@@ -37,7 +38,8 @@ case "$cmd" in
   edit)    exec nvim "$ME_ROOT" ;;
   cd)      printf '%s\n' "$ME_ROOT" ;;
   doctor)  exec ./scripts/doctor.sh ;;
+  deploy)  exec ./scripts/deploy.sh "$@" ;;
   trust)   exec python3 scripts/claude_trust.py "${@:-list}" ;;
-  -h|--help|help) sed -n '3,15p' "$0" | sed 's/^#\ \?//' ;;
+  -h|--help|help) sed -n '3,16p' "$0" | sed 's/^#\ \?//' ;;
   *) printf 'me: unknown command %s (try: me help)\n' "$cmd" >&2; exit 1 ;;
 esac

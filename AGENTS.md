@@ -19,6 +19,12 @@ in a live file on this machine is lost on the next one.
 - When one setting spans several harnesses, do it the same way for each, or say
   why one differs.
 
+## This repo is public
+
+Keep employer-specific details out of it: internal hostnames and URLs, proxy
+addresses, and text from internal docs. Use placeholders in tracked files and put
+the real values in `~/.config/me/remote-notes.md`, which is not tracked.
+
 ## Trust and permissions
 
 Trust dialogs, permission allow lists and auto-approval settings are security

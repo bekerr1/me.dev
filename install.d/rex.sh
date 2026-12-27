@@ -1,14 +1,17 @@
 tool_selected rex || return 0
 tool_group rex
 
-# Rex: link its config. The app is installed separately (macOS only), and its
-# CLI is on PATH only inside Rex panes, so fall back to the app's own location.
+# Rex: link its config. Rex itself is installed separately: the app on macOS, the
+# server on Linux (`me deploy --rex`). Its CLI may not be on PATH (on macOS it is
+# only there inside Rex panes), so fall back to where each install puts it.
 # Nothing is reloaded here; run `rex config reload` to apply a change.
 
 rex_cli="$(command -v rex || true)"
 if [[ -z $rex_cli ]]; then
-  rex_cli="$HOME/Library/Application Support/com.superlogical.rex/RexServer/Versions/Current/Rex Server.app/Contents/MacOS/rex"
-  [[ -x $rex_cli ]] || rex_cli=""
+  for rex_cli in "$HOME/.local/bin/rex" \
+    "$HOME/Library/Application Support/com.superlogical.rex/RexServer/Versions/Current/Rex Server.app/Contents/MacOS/rex" ""; do
+    [[ ! -x $rex_cli ]] || break
+  done
 fi
 [[ -n $rex_cli ]] || warn "Rex is not installed; the config will be linked anyway"
 
