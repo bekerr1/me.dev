@@ -234,7 +234,7 @@ tools.env           default versions for direct downloads
 tools/catalog.json  tool catalog
 tools.local.yaml    local selections (gitignored)
 
-shell/              bashrc + bash_profile loaders; rc.d/*.sh is the real config
+shell/              bashrc + bash_profile loaders (sourced, not linked); rc.d/*.sh is the real config
 git/                gitconfig, global ignore, and the minimal commit editor
 tmux/               tmux.conf + conf.d/{options,keys,status,nested,persist}
 nvim/               lean neovim: 8 plugins, no LSP
@@ -258,6 +258,27 @@ Two files are **not** tracked and live in `~/.config/me/`:
 The repo is reachable from a stable path at `~/.config/me/root`, which is how
 `.bashrc`, `tmux.conf` and `gitconfig` find their fragments regardless of where
 the checkout actually lives.
+
+### How the shell is hooked in
+
+`~/.bashrc`, `~/.bash_profile` and `~/.profile` are never replaced. The installer
+appends a marked block that sources `shell/bashrc` (or `shell/bash_profile`), so
+a system-provided file keeps working and ours runs last:
+
+```bash
+# >>> me.dev (managed, do not edit) >>>
+[ -r "$HOME/.config/me/root/shell/bashrc" ] && . "$HOME/.config/me/root/shell/bashrc"
+# <<< me.dev <<<
+```
+
+Only the text between the markers is rewritten, in place. A missing file is
+created holding just the block. Symlinks are never edited through. Two
+exceptions keep a distro setup intact: `~/.profile` is only touched when it is
+absent or already ours, and `~/.bash_profile` is not created when a foreign
+`~/.profile` exists, because bash would then stop reading that profile.
+An older install that symlinked these files keeps working and is left as is;
+to switch, remove the link, restore the original from `~/.me-backup/`, and
+re-run `me install`. `brc` reloads the config.
 
 ## Rex (macOS)
 

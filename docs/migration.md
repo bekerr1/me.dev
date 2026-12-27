@@ -57,7 +57,9 @@ for the arrangement here rather than any actual leak:
 ## Cutover
 
 The old symlinks in `$HOME` point into `~/dot-files`. `install.sh` replaces them
-and moves anything real into `~/.me-backup/`. To go back:
+and moves anything real into `~/.me-backup/`. (Shell startup files are the
+exception: `~/.bashrc`, `~/.bash_profile` and `~/.profile` get a me.dev block
+appended instead of being replaced; see the README.) To go back:
 
 ```bash
 rm ~/.bashrc ~/.tmux.conf ~/.config/nvim

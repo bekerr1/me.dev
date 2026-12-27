@@ -28,11 +28,29 @@ check_link() {
   fi
 }
 
+# A startup file passes if it carries our block. An older install symlinked it
+# into the repo instead; that still works, so it passes with a note.
+check_block() {
+  local dest="$1" legacy="$2"
+  if [[ -L $dest && "$(readlink "$dest")" == "$legacy" ]]; then
+    pass "${dest/#$HOME/\~} (older symlink install; still works)"
+  elif has_block "$dest"; then
+    pass "${dest/#$HOME/\~} has the me.dev block"
+  elif [[ -e $dest ]]; then
+    fail "${dest/#$HOME/\~} has no me.dev block -- run: me install"
+  else
+    fail "${dest/#$HOME/\~} is missing"
+  fi
+}
+
 section "links"
 check_link "$ME_STATE/root" "$ME_ROOT"
 if tool_selected shell; then
-  check_link "$HOME/.bashrc" "$ME_ROOT/shell/bashrc"
-  check_link "$HOME/.bash_profile" "$ME_ROOT/shell/bash_profile"
+  check_block "$HOME/.bashrc" "$ME_ROOT/shell/bashrc"
+  # The login files are only created when no distro ~/.profile is in the way.
+  if [[ -e $HOME/.bash_profile ]]; then check_block "$HOME/.bash_profile" "$ME_ROOT/shell/bash_profile"
+  elif [[ -e $HOME/.profile ]] && ! has_block "$HOME/.profile"; then note "~/.bash_profile left alone: the system ~/.profile loads ~/.bashrc"
+  else check_block "$HOME/.bash_profile" "$ME_ROOT/shell/bash_profile"; fi
 fi
 if tool_selected git; then check_link "$HOME/.gitconfig" "$ME_ROOT/git/gitconfig"; fi
 if tool_selected tmux; then check_link "$HOME/.tmux.conf" "$ME_ROOT/tmux/tmux.conf"; fi

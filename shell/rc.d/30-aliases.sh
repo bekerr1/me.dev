@@ -9,7 +9,7 @@ alias vim='nvim'
 alias v='nvim'
 
 # Reload / edit this config.
-alias brc='. ~/.bashrc'
+alias brc='unset __ME_BASHRC_LOADED; . ~/.bashrc'
 alias vbrc='nvim ~/.config/me/root/shell/rc.d'
 
 # Clipboard: same two commands on both platforms.

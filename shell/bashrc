@@ -1,4 +1,4 @@
-# ~/.bashrc -> me/shell/bashrc
+# Sourced from a me.dev block at the end of ~/.bashrc (see install.d/shell.sh).
 #
 # Interactive bash configuration. Everything real lives in rc.d/*.sh, loaded in
 # lexical order. Keep this file a loader; put logic in a module.
@@ -8,6 +8,12 @@ case $- in
   *i*) ;;
   *) return ;;
 esac
+
+# The install adds a block to the end of the system ~/.bashrc that sources this
+# file, and a profile that already loads ~/.bashrc could reach it twice. Not
+# exported, so child shells still load normally. `brc` clears it to reload.
+[ -n "${__ME_BASHRC_LOADED:-}" ] && return 0
+__ME_BASHRC_LOADED=1
 
 ME_ROOT="${ME_ROOT:-$HOME/.config/me/root}"
 ME_STATE="${ME_STATE:-$HOME/.config/me}"

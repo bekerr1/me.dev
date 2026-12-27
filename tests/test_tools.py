@@ -142,10 +142,82 @@ class ToolsTest(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertIn('available only on macOS', result.stdout + result.stderr)
 
+    def shell_install(self, *args):
+        self.spec('tools:\n  - name: shell\n    mode: configure\n')
+        return self.run_cmd('/bin/bash', 'install.sh', '--only', 'shell', *args)
+
+    def test_shell_block_is_appended_after_an_existing_bashrc(self):
+        rc = self.home / '.bashrc'
+        rc.write_text('# system default\nexport SYSTEM=1')  # no trailing newline
+        rc.chmod(0o640)
+        self.shell_install()
+        text = rc.read_text()
+        self.assertTrue(text.startswith('# system default\nexport SYSTEM=1\n'))
+        self.assertTrue(text.rstrip().endswith('# <<< me.dev <<<'))
+        self.assertIn('. "$HOME/.config/me/root/shell/bashrc"', text)
+        self.assertEqual(rc.stat().st_mode & 0o777, 0o640)
+        self.assertFalse(rc.is_symlink())
+
+    def test_shell_block_is_idempotent_and_keeps_edits_outside_it(self):
+        rc = self.home / '.bashrc'
+        rc.write_text('first\n')
+        self.shell_install()
+        once = rc.read_text()
+        self.shell_install()
+        self.assertEqual(rc.read_text(), once)
+        # Edits above the block survive, and a stale body is rewritten in place.
+        stale = once.replace('first', 'first\nadded by someone').replace('shell/bashrc"', 'shell/old"')
+        rc.write_text(stale + 'trailing\n')
+        self.shell_install()
+        fixed = rc.read_text()
+        self.assertEqual(fixed.count('>>> me.dev'), 1)
+        self.assertIn('added by someone', fixed)
+        self.assertIn('shell/bashrc"', fixed)
+        self.assertNotIn('shell/old', fixed)
+        self.assertTrue(fixed.endswith('trailing\n'))
+
+    def test_fresh_home_gets_a_file_holding_only_the_block(self):
+        self.shell_install()
+        for name in ('.bashrc', '.bash_profile', '.profile'):
+            lines = (self.home / name).read_text().splitlines()
+            self.assertEqual(lines[0], '# >>> me.dev (managed, do not edit) >>>', name)
+            self.assertEqual(lines[-1], '# <<< me.dev <<<', name)
+            self.assertFalse((self.home / name).is_symlink())
+
+    def test_distro_profile_is_left_alone_and_no_bash_profile_is_created(self):
+        # A bash_profile would stop bash reading the distro's ~/.profile.
+        profile = self.home / '.profile'
+        profile.write_text('# distro profile\n[ -f ~/.bashrc ] && . ~/.bashrc\n')
+        self.shell_install()
+        self.assertEqual(profile.read_text(), '# distro profile\n[ -f ~/.bashrc ] && . ~/.bashrc\n')
+        self.assertFalse((self.home / '.bash_profile').exists())
+        self.assertIn('>>> me.dev', (self.home / '.bashrc').read_text())
+
+    def test_older_symlink_install_is_not_written_through_or_pruned(self):
+        legacy = self.home / '.bashrc'
+        repo_file = ROOT / 'shell/bashrc'
+        before = repo_file.read_text()
+        legacy.symlink_to(repo_file)
+        manifest = self.home / '.config/me/state/managed.tsv'
+        manifest.parent.mkdir(parents=True)
+        manifest.write_text('shell\t%s\n' % legacy)
+        self.shell_install()
+        self.assertTrue(legacy.is_symlink())
+        self.assertEqual(repo_file.read_text(), before)
+        self.assertNotIn('>>> me.dev', before)
+
+    def test_damaged_block_markers_are_not_touched(self):
+        rc = self.home / '.bashrc'
+        broken = 'keep\n# >>> me.dev (managed, do not edit) >>>\nno end marker\n'
+        rc.write_text(broken)
+        result = self.shell_install()
+        self.assertEqual(rc.read_text(), broken)
+        self.assertIn('damaged', result.stderr)
+
     def test_module_filter_keeps_other_selected_configuration_untouched(self):
         self.spec('tools:\n  - name: shell\n    mode: configure\n  - name: codex\n    mode: configure\n')
         self.run_cmd('/bin/bash', 'install.sh', '--only', 'shell')
-        self.assertTrue((self.home / '.bashrc').is_symlink())
+        self.assertIn('>>> me.dev', (self.home / '.bashrc').read_text())
         self.assertFalse((self.home / '.codex').exists())
         self.assertFalse(self.log.exists())
 

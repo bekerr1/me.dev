@@ -1,4 +1,4 @@
-# ~/.bash_profile -> me/shell/bash_profile
+# Sourced from a me.dev block in ~/.bash_profile and ~/.profile (see install.d/shell.sh).
 #
 # Login shells only. macOS Terminal and `ssh host` start login shells and do NOT
 # read .bashrc on their own, so chain to it here.

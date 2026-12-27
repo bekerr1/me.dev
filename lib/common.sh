@@ -157,6 +157,79 @@ write_if_changed() {
   ok "wrote $(prettify "$dest")"
 }
 
+ME_BLOCK_BEGIN="# >>> me.dev (managed, do not edit) >>>"
+ME_BLOCK_END="# <<< me.dev <<<"
+
+# has_block <file>  -- true if the file already carries our managed block.
+has_block() { [[ -f $1 ]] && grep -qxF "$ME_BLOCK_BEGIN" "$1"; }
+
+# managed_block <dest>  -- keep a marked block in a file we do not own.
+#
+# The block body comes from stdin. If the markers are there, only what is
+# between them is rewritten, in place. If not, the block is appended, so it runs
+# after whatever the system or the user put in the file. A missing file is
+# created holding just the block. Nothing outside the markers is ever touched,
+# and the file is deliberately not `own`ed, so pruning never deletes it.
+#
+# A symlink is refused: writing through it would edit whatever it points at,
+# which for an old install is a file in this repo.
+managed_block() {
+  local dest="$1" body tmp out
+  body="$(cat)"
+
+  if [[ -L $dest ]]; then
+    case "$(readlink "$dest")" in
+      "$ME_ROOT"/*|"$ME_STATE/root"/*)
+        skip "$(prettify "$dest") is a link from an older install; the config still loads. To switch: rm it, restore the original from $(prettify "$ME_BACKUP"), re-run" ;;
+      *) skip "$(prettify "$dest") is a symlink; not editing through it" ;;
+    esac
+    return 0
+  fi
+  if [[ -f $dest ]]; then
+    local begins ends
+    begins=$(grep -cxF "$ME_BLOCK_BEGIN" "$dest" || true)
+    ends=$(grep -cxF "$ME_BLOCK_END" "$dest" || true)
+    if [[ $begins != "$ends" || $begins -gt 1 ]]; then
+      warn "$(prettify "$dest") has a damaged me.dev block (markers do not pair up); not touching it"
+      return 0
+    fi
+  fi
+
+  tmp="$(mktemp)"; out="$(mktemp)"
+  { printf '%s\n' "$ME_BLOCK_BEGIN"; printf '%s\n' "$body"; printf '%s\n' "$ME_BLOCK_END"; } > "$tmp"
+
+  if has_block "$dest"; then
+    awk -v b="$ME_BLOCK_BEGIN" -v e="$ME_BLOCK_END" -v f="$tmp" '
+      $0 == b { while ((getline line < f) > 0) print line; skip = 1; next }
+      $0 == e { skip = 0; next }
+      !skip   { print }' "$dest" > "$out"
+  else
+    if [[ -s $dest ]]; then
+      cat "$dest" > "$out"
+      [[ -z $(tail -c1 "$dest") ]] || printf '\n' >> "$out"
+      printf '\n' >> "$out"
+    fi
+    cat "$tmp" >> "$out"
+  fi
+  rm -f "$tmp"
+
+  if [[ -f $dest ]] && cmp -s "$out" "$dest"; then
+    rm -f "$out"
+    skip "$(prettify "$dest") block current"
+    return 0
+  fi
+  if [[ $ME_DRY_RUN == 1 ]]; then
+    printf '  %sdry-run:%s would update the me.dev block in %s\n' "$_c_dim" "$_c_reset" "$dest"
+    rm -f "$out"
+    return 0
+  fi
+  mkdir -p "$(dirname "$dest")"
+  # cat into place rather than mv: keeps the existing file's mode and owner.
+  cat "$out" > "$dest"
+  rm -f "$out"
+  ok "updated the me.dev block in $(prettify "$dest")"
+}
+
 prettify() { printf '%s' "${1/#$HOME/\~}"; }
 
 # clone_pinned <label> <url> <ref> <dest>
@@ -356,6 +429,9 @@ _prune() {
   esac
   case "$p" in
     "$ME_STATE/secrets.env"|"$ME_STATE/local.sh"|"$ME_STATE"/*.local*) return 0 ;;
+    # Older installs symlinked these and recorded them as owned. They now carry a
+    # managed block instead and belong to the system, so never remove them.
+    "$HOME/.bashrc"|"$HOME/.bash_profile"|"$HOME/.profile") return 0 ;;
   esac
 
   if [[ -L $p ]]; then
