@@ -5,8 +5,10 @@ alias ll='ls -lah'
 alias la='ls -A'
 alias ..='cd ..'
 alias ...='cd ../..'
-alias vim='nvim'
-alias v='nvim'
+if command -v nvim >/dev/null 2>&1; then
+  alias vim='nvim'
+  alias v='nvim'
+fi
 
 # Reload / edit this config.
 alias brc='unset __ME_BASHRC_LOADED; . ~/.bashrc'

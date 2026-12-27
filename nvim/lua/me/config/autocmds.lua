@@ -56,7 +56,7 @@ autocmd("FileType", {
 -- you meant.
 autocmd("TextYankPost", {
   group = augroup,
-  callback = function() vim.hl.on_yank({ timeout = 150 }) end,
+  callback = function() (vim.hl or vim.highlight).on_yank({ timeout = 150 }) end,
 })
 
 -- Reopen a file on the line you left it.
