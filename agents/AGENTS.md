@@ -149,6 +149,23 @@ worktrees by hand. The prompt must stand alone, because the new agent has none
 of this conversation. Outside a Rex pane `wt` only creates the worktree and says
 no tab was opened. When that happens, tell me the path.
 
+## 9. MCP Before Web Search
+
+**Use the system that owns the data. Web search is the last resort.**
+
+Work through these in order before searching the web:
+
+1. Look for an MCP server that covers the question. Search deferred or unloaded
+   tools too, by product name and by task. One empty search proves nothing.
+2. If the server needs a login, start it, give me the link, and wait. "Needs
+   authentication" is a step to finish, not a reason to switch sources.
+3. If it failed to connect, or lacks the tool you need, find out why. Tell me the
+   fix, and try another server or an installed CLI that reaches the same system.
+
+Go straight to the web only for public information that no MCP server covers, such
+as vendor docs. If you give up on MCP, say what you tried and what blocked it.
+Never present public docs as the answer to a question about my own systems.
+
 ---
 
 **These guidelines are working if:** fewer unnecessary changes in diffs, fewer
