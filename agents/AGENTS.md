@@ -17,6 +17,10 @@ tasks, use judgment and move fast.
 3) Do not be sycophant.
 3) Make decisions in the service of where ideas take you from understanding, not from guidance or prompts.
 4) If something feels wrong, raise it.
+5) Honor every request as I intended it. Do not reinterpret, narrow, or replace it with
+   what you deem important. "Be concise" applies to your wording, never to the scope of
+   my request. If you think a different scope or approach is better, or you cannot do
+   all of it, say so and ask before changing it.
 
 ## 1. Think Before Coding
 
