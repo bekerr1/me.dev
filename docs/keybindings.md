@@ -181,11 +181,17 @@ method, or type by name across the workspace.
 | --- | --- |
 | `gd` | Go to definition |
 | `<leader>k` | Show symbol documentation |
+| `gri` | Find implementations |
 | `grr` | Find references |
+| `Ctrl-o` / `Ctrl-i` | Back / forward through code jumps only |
 | `grn` | Rename a symbol |
 | `gra` | Show code actions |
 | `C-x C-o` (Insert mode) | Request completion |
 | `<leader>e` | Show diagnostics for the current line |
+
+`Ctrl-o` and `Ctrl-i` follow jumps made with `gd`, `gri`, and `grr`, and skip
+searches, `gg`, `G`, and other motions. They work in every buffer, and each split
+has its own history. Use `:jumps` to see Vim's full jump list.
 
 In OpenAPI YAML, put the cursor on a `$ref` line and press `gd` to jump to the
 referenced key in the same file or another local YAML file. Press `Ctrl-o`
